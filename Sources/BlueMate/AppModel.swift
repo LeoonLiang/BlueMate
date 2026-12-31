@@ -104,6 +104,7 @@ final class AppModel: ObservableObject {
                 scanError = nil
                 powered = result.powered
                 devices = result.devices
+                artwork.preloadArtwork(for: result.devices)
                 let connected = powered ? devices.filter(\.connected) : []
                 let added = tracker.update(connected.map(\.id), mode: reminderMode)
                 onScan?(connected, added)

@@ -6,6 +6,13 @@ enum ArtworkFrames {
         ArtFrameCache.shared.frames(key: cacheKey(product, url)) { load(product, url) }
     }
 
+    static func preload(for product: ArtProduct, at url: URL) {
+        guard product.animated else { return }
+        Task.detached(priority: .utility) {
+            _ = frames(for: product, at: url)
+        }
+    }
+
     private static func cacheKey(_ product: ArtProduct, _ url: URL) -> String {
         let values = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
         let modified = values?.contentModificationDate?.timeIntervalSince1970 ?? 0
@@ -14,7 +21,7 @@ enum ArtworkFrames {
 
     private static func load(_ product: ArtProduct, _ url: URL) -> [CGImage] {
         guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-              let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary)
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil)
         else { return [] }
         guard product.animated else { return [image] }
         let cell = product.cellSize
@@ -24,11 +31,31 @@ enum ArtworkFrames {
         guard columns > 0, cell > 0, count > 1,
               image.width >= columns * cell, image.height >= rows * cell
         else { return [] }
+
+        // Decode the spritesheet once into a bitmap we own, then copy each cell into a
+        // compact 360x360 image. Lazy crops of the 2880x2880 source stall Core Animation
+        // when it tries to draw each keyframe during the first playback.
+        let colorSpace = CGColorSpaceCreateDeviceRGB()
+        guard let sheetContext = CGContext(data: nil, width: image.width, height: image.height,
+                                           bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                           space: colorSpace,
+                                           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return [] }
+        sheetContext.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        guard let sheet = sheetContext.makeImage() else { return [] }
+
         var frames = [CGImage]()
         frames.reserveCapacity(count)
         for index in 0..<count {
             let rect = CGRect(x: (index % columns) * cell, y: (index / columns) * cell, width: cell, height: cell)
-            guard let frame = image.cropping(to: rect) else { return [] }
+            guard let crop = sheet.cropping(to: rect),
+                  let cellContext = CGContext(data: nil, width: cell, height: cell,
+                                              bitsPerComponent: 8, bytesPerRow: cell * 4,
+                                              space: colorSpace,
+                                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            else { return [] }
+            cellContext.draw(crop, in: CGRect(x: 0, y: 0, width: cell, height: cell))
+            guard let frame = cellContext.makeImage() else { return [] }
             frames.append(frame)
         }
         return frames

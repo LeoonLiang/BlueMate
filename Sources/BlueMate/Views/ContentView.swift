@@ -97,7 +97,7 @@ struct ContentView: View {
 
 struct PreferencesView: View {
     @EnvironmentObject var model: AppModel
-    @State private var showingReminderHelp = false
+    @State private var showReminderHelp = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -128,26 +128,36 @@ struct PreferencesView: View {
                     Divider()
                     HStack(spacing: 4) {
                         Label(L10n.tr("重复连接提醒"), systemImage: "bell.badge").font(.callout.weight(.semibold))
-                        Button { showingReminderHelp.toggle() } label: {
-                            Image(systemName: showingReminderHelp ? "questionmark.circle.fill" : "questionmark.circle")
-                                .foregroundStyle(.secondary)
-                                .frame(width: 18, height: 18)
-                                .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .help(reminderHelp)
-                        .accessibilityLabel(reminderHelp)
+                        Image(systemName: "questionmark.circle")
+                            .foregroundStyle(.secondary)
+                            .frame(width: 20, height: 20)
+                            .contentShape(Rectangle())
+                            .onHover { showReminderHelp = $0 }
+                            .accessibilityLabel(reminderHelp)
                         Spacer()
                     }
+                    .overlay(alignment: .topLeading) {
+                        if showReminderHelp {
+                            Text(reminderHelp)
+                                .font(.caption)
+                                .foregroundStyle(.primary)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(8)
+                                .frame(width: 280, alignment: .leading)
+                                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.primary.opacity(0.12)))
+                                .shadow(color: .black.opacity(0.16), radius: 6, y: 2)
+                                .offset(y: 26)
+                                .allowsHitTesting(false)
+                                .transition(.opacity)
+                        }
+                    }
+                    .zIndex(1)
+                    .animation(.easeOut(duration: 0.12), value: showReminderHelp)
                     Picker(L10n.tr("重复连接提醒"), selection: $model.reminderMode) {
                         ForEach(ReminderMode.allCases, id: \.self) { Text($0.title).tag($0) }
                     }.labelsHidden().pickerStyle(.segmented).id(model.language)
                     .disabled(model.popupStyle == .off)
-                    if showingReminderHelp {
-                        Text(reminderHelp).font(.caption).foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .transition(.opacity)
-                    }
                 }
                 .padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
                 VStack(spacing: 10) {
@@ -190,7 +200,7 @@ struct PreferencesView: View {
                     HStack {
                         Label(L10n.tr("软件更新"), systemImage: "arrow.down.circle")
                         Spacer()
-                        Text(L10n.trf("版本 %@（%@）", model.updater.currentVersion, model.updater.currentBuild))
+                        Text(L10n.trf("版本 %@", model.updater.currentVersion))
                             .foregroundStyle(.secondary).textSelection(.enabled)
                     }
                     Divider()
@@ -222,7 +232,7 @@ struct PreferencesView: View {
                         Image(nsImage: BlueMateIcon.appIcon()).resizable().frame(width: 38, height: 38)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(L10n.tr("BlueMate 蓝牙管家")).font(.callout.weight(.semibold))
-                            Text(L10n.trf("版本 %@（%@）· MIT License", model.updater.currentVersion, model.updater.currentBuild))
+                            Text(L10n.trf("版本 %@ · MIT License", model.updater.currentVersion))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer(minLength: 0)

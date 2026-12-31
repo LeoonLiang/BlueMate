@@ -96,6 +96,7 @@ final class ArtworkStore: ObservableObject {
     private let defaults: UserDefaults
     private let bundledProducts: [ArtProduct]
     private let session: URLSession
+    private var preloadedIDs: Set<String> = []
 
     init(bundledDirectory: URL? = ArtworkStore.defaultBundledDirectory,
          localDirectory: URL = ArtworkStore.defaultLocalDirectory,
@@ -168,6 +169,15 @@ final class ArtworkStore: ObservableObject {
         return match(device.name)
     }
 
+    func preloadArtwork(for devices: [BTDevice]) {
+        for device in devices {
+            guard let product = artwork(for: device), !preloadedIDs.contains(product.id),
+                  let url = fileURL(for: product) else { continue }
+            preloadedIDs.insert(product.id)
+            ArtworkFrames.preload(for: product, at: url)
+        }
+    }
+
     func refreshCatalog() async {
         guard !loadingCatalog else { return }
         loadingCatalog = true
@@ -203,6 +213,10 @@ final class ArtworkStore: ObservableObject {
             try data.write(to: localDirectory.appendingPathComponent(product.file), options: .atomic)
             defaults.removeObject(forKey: deletedKey(product.id))
             refreshInstalled()
+            if let url = fileURL(for: product) {
+                preloadedIDs.insert(product.id)
+                ArtworkFrames.preload(for: product, at: url)
+            }
         } catch {
             actionError = error.localizedDescription
         }
@@ -212,6 +226,7 @@ final class ArtworkStore: ObservableObject {
         actionError = nil
         let fm = FileManager.default
         let local = localDirectory.appendingPathComponent(product.file)
+        preloadedIDs.remove(product.id)
         do {
             if fm.fileExists(atPath: local.path) { try fm.removeItem(at: local) }
         } catch {

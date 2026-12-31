@@ -127,7 +127,7 @@ final class ConnectionTests: XCTestCase {
         XCTAssertEqual(L10n.tr("蓝牙开关"), "Bluetooth")
         XCTAssertEqual(Theme.system.title, "System")
         XCTAssertEqual(PopupStyle.compact.title, "Top-Right Capsule")
-        XCTAssertEqual(L10n.trf("版本 %@（%@）", "1.0.1", "2"), "Version 1.0.1 (2)")
+        XCTAssertEqual(L10n.trf("版本 %@", "1.0.1"), "Version 1.0.1")
         XCTAssertEqual(L10n.trf("正在下载 %d%%", 42), "Downloading 42%")
         XCTAssertEqual(L10n.trf("断开「%@」？", "AirPods"), "Disconnect “AirPods”?")
 

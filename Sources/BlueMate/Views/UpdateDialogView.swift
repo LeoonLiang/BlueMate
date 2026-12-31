@@ -19,7 +19,7 @@ struct UpdateDialogView: View {
             HStack {
                 Label(L10n.tr("应用更新"), systemImage: "arrow.down.circle").font(.callout.weight(.semibold))
                 Spacer()
-                Text(L10n.trf("版本 %@（%@）", model.updater.currentVersion, model.updater.currentBuild))
+                Text(L10n.trf("版本 %@", model.updater.currentVersion))
                     .foregroundStyle(.secondary).textSelection(.enabled)
             }
             Divider()
