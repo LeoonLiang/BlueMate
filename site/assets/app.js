@@ -16,6 +16,7 @@
       "nav.home": "BlueMate 首页",
       "nav.label": "页面导航",
       "nav.features": "功能",
+      "nav.artworks": "支持设备",
       "nav.shots": "截图",
       "nav.download": "下载",
       "nav.contribute": "贡献动画",
@@ -64,7 +65,19 @@
       "feature6.title": "更新与素材库",
       "feature6.body": "软件更新与素材库拆成两个弹窗：一个查看更新内容并更新应用，一个按需下载、更新或删除耳机素材；素材托管在远端清单，新增素材无需等待发版。",
 
-      "shots.eyebrow": "02 — 截图",
+      "artworks.eyebrow": "02 — 支持设备",
+      "artworks.title": "支持的耳机，连上就有动画。",
+      "artworks.lede": "设备名称命中关键词即自动匹配配图；其余素材在「素材库」按需下载。识别不准时，在设备列表右键设备 →「连接弹窗配图」手动指定机型，选「自动识别」恢复。",
+      "artworks.animated": "61 帧动画",
+      "artworks.static": "静态配图",
+      "artworks.bundled": "内置",
+      "artworks.overrideAlt": "BlueMate 设备列表浅色外观：右键「必须再活五十年」耳机，展开「连接弹窗配图」子菜单，列出自动识别与已下载的耳机动画素材",
+      "artworks.overrideCaption": "识别不准？右键设备 →「连接弹窗配图」→ 选择机型",
+      "artworks.step1": "在设备列表右键识别不准的设备",
+      "artworks.step2": "移到「连接弹窗配图」，展开已下载素材",
+      "artworks.step3": "选择对应机型；选「自动识别」恢复按名称匹配",
+
+      "shots.eyebrow": "03 — 截图",
       "shots.title": "浅色与深色，都长在系统里。",
       "shots.lede": "macOS 26 使用 Liquid Glass，旧系统回退原生材质。外观默认跟随系统，也可以在设置里固定为浅色或深色。",
       "shots.devicesLightAlt": "BlueMate 设备列表浅色外观：已连接 AirPods Pro 与 Magic Keyboard，下方为未连接设备",
@@ -76,7 +89,7 @@
       "shots.settingsDarkAlt": "BlueMate 设置页深色外观",
       "shots.settingsDarkCaption": "设置 · 深色",
 
-      "download.eyebrow": "03 — 下载",
+      "download.eyebrow": "04 — 下载",
       "download.title": "选择你的芯片，下载即用。",
       "download.lede": "macOS 13 及以上 · 两个安装包均为原生架构，完全免费开源。",
       "dl.armNote": "适用于 M1 / M2 / M3 / M4 系列 Mac",
@@ -88,7 +101,7 @@
       "install.step4": "在设置里打开「登录时自动启动」。之后的版本在「软件更新」弹窗一键更新，无需重新下载 DMG；耳机素材在「素材库」弹窗按需下载。",
       "install.note": "应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可；也可以在终端执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code> 跳过首次打开拦截。也可以前往 <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a> 手动下载任意版本。",
 
-      "contribute.eyebrow": "04 — 一起玩",
+      "contribute.eyebrow": "05 — 一起玩",
       "contribute.title": "欢迎 PR 更多产品动画。",
       "contribute.lede": "素材托管在远端清单 site/artworks（AirPods、AirPods Pro、AirPods Max 默认内置，其余按需下载）。有新耳机的素材？欢迎提交 PR，合并后无需发版即可生效。",
       "contribute.step1Title": "准备序列或静态图",
@@ -100,13 +113,13 @@
       "contribute.pr": "发起 Pull Request",
       "contribute.issue": "在 Issue 提供素材",
 
-      "star.eyebrow": "05 — 如果它好用",
+      "star.eyebrow": "06 — 如果它好用",
       "star.title": "在 GitHub 点个 Star。",
       "star.lede": "点一下 Star，让更多用 Mac 的人看见这个小工具。",
 
       "footer.linksAria": "页脚链接",
       "footer.changelog": "更新日志",
-      "footer.disclaimer": "Apple AirPods、HUAWEI FreeClip、Beats 等产品图与模型渲染序列的权利归原权利人，仅用于产品功能展示，不随 MIT 协议授权。应用通过 GitHub Releases 分发与更新。"
+      "footer.disclaimer": "Apple AirPods、HUAWEI、Samsung、vivo、HONOR、Xiaomi、OPPO、Beats 等产品图与模型渲染序列的权利归原权利人，仅用于产品功能展示，不随 MIT 协议授权。应用通过 GitHub Releases 分发与更新。"
     },
     en: {
       "meta.title": "BlueMate · Bluetooth Manager in the Menu Bar",
@@ -117,6 +130,7 @@
       "nav.home": "BlueMate home",
       "nav.label": "Page navigation",
       "nav.features": "Features",
+      "nav.artworks": "Devices",
       "nav.shots": "Screenshots",
       "nav.download": "Download",
       "nav.contribute": "Contribute Animations",
@@ -165,7 +179,19 @@
       "feature6.title": "Updates & Artwork Library",
       "feature6.body": "Software Update and Artwork Library are two separate dialogs: one shows release notes and installs new versions, the other downloads, updates, or removes headphone artwork on demand. Artwork lives in a remote manifest, so new artwork never waits for an app release.",
 
-      "shots.eyebrow": "02 — Screenshots",
+      "artworks.eyebrow": "02 — Supported Devices",
+      "artworks.title": "Supported earbuds, animated on connect.",
+      "artworks.lede": "Device names are matched automatically by keyword; other artwork downloads on demand from Artwork Library. If a device isn’t recognized, right-click it in the device list → Popup Artwork to pick a model, or choose Auto Detect to restore name matching.",
+      "artworks.animated": "61-frame animation",
+      "artworks.static": "Static artwork",
+      "artworks.bundled": "Bundled",
+      "artworks.overrideAlt": "BlueMate device list in light appearance: right-clicking the “必须再活五十年” headphones opens the Popup Artwork submenu with Auto Detect and downloaded artwork options",
+      "artworks.overrideCaption": "Not recognized? Right-click the device → Popup Artwork → pick a model",
+      "artworks.step1": "Right-click the device that isn’t recognized in the device list",
+      "artworks.step2": "Hover Popup Artwork to list your downloaded artwork",
+      "artworks.step3": "Pick the matching model, or Auto Detect to restore name matching",
+
+      "shots.eyebrow": "03 — Screenshots",
       "shots.title": "Light and dark, both at home in the system.",
       "shots.lede": "macOS 26 uses Liquid Glass; older systems fall back to native materials. Appearance follows the system by default, or can be fixed to light or dark in Settings.",
       "shots.devicesLightAlt": "BlueMate device list in light appearance: connected AirPods Pro and Magic Keyboard, with disconnected devices below",
@@ -177,7 +203,7 @@
       "shots.settingsDarkAlt": "BlueMate settings page in dark appearance",
       "shots.settingsDarkCaption": "Settings · Dark",
 
-      "download.eyebrow": "03 — Download",
+      "download.eyebrow": "04 — Download",
       "download.title": "Pick your chip and download.",
       "download.lede": "macOS 13 or later · Both packages are native builds, completely free and open source.",
       "dl.armNote": "For M1 / M2 / M3 / M4 Macs",
@@ -189,7 +215,7 @@
       "install.step4": "Turn on “Launch at Login” in Settings. Future versions update in one click from the Software Update window — no need to download the DMG again; headphone artwork is downloaded on demand from Artwork Library.",
       "install.note": "The app is ad-hoc signed, so macOS may ask for Bluetooth permission again after each update — just click Allow. You can also run <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code> in Terminal to skip the first-launch block. You can also download any version manually from <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a>.",
 
-      "contribute.eyebrow": "04 — Join In",
+      "contribute.eyebrow": "05 — Join In",
       "contribute.title": "PRs for more product animations welcome.",
       "contribute.lede": "Artwork lives in the remote manifest at site/artworks (AirPods, AirPods Pro, and AirPods Max are bundled; the rest download on demand). Got assets for another pair? PRs are welcome — merged artwork goes live without an app release.",
       "contribute.step1Title": "Prepare a sequence or static image",
@@ -201,13 +227,13 @@
       "contribute.pr": "Open a Pull Request",
       "contribute.issue": "Share Assets in an Issue",
 
-      "star.eyebrow": "05 — If It Helps",
+      "star.eyebrow": "06 — If It Helps",
       "star.title": "Star it on GitHub.",
       "star.lede": "One click helps more Mac users discover this little tool.",
 
       "footer.linksAria": "Footer links",
       "footer.changelog": "Changelog",
-      "footer.disclaimer": "Apple AirPods, HUAWEI FreeClip, Beats, and other product images and rendered sequences remain the property of their respective owners. They are shown only to demonstrate product features and are not covered by the MIT License. The app is distributed and updated via GitHub Releases."
+      "footer.disclaimer": "Apple AirPods, HUAWEI, Samsung, vivo, HONOR, Xiaomi, OPPO, Beats, and other product images and rendered sequences remain the property of their respective owners. They are shown only to demonstrate product features and are not covered by the MIT License. The app is distributed and updated via GitHub Releases."
     }
   };
 
