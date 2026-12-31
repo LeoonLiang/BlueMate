@@ -17,7 +17,7 @@ enum BlueMateMain {
         }
         if CommandLine.arguments.contains("--selftest") {
             let result = BluetoothService.scanSync()
-            print("loginItem=\(SMAppService.mainApp.status.rawValue) powered=\(result.powered) blueutil=\(BluetoothService.blueutilPath ?? "missing") devices=\(result.devices.count) error=\(result.errorMessage ?? "-") sysIconVisible=\(BluetoothService.systemBluetoothIconVisibleSync())")
+            print("loginItem=\(SMAppService.mainApp.status.rawValue) powered=\(result.powered) devices=\(result.devices.count) error=\(result.errorMessage ?? "-") sysIconVisible=\(BluetoothService.systemBluetoothIconVisibleSync())")
             for device in result.devices {
                 print("- \(device.name) [\(device.address)] connected=\(device.connected) type=\(device.minorType ?? "-") services=\(device.services.joined(separator: ",")) a2dp=\(device.hasA2DP) audio=\(device.isAudioDevice) warn=\(device.a2dpMissingWarning)")
             }
@@ -29,8 +29,8 @@ enum BlueMateMain {
                 do {
                     let release = try await GitHubUpdate.latestRelease()
                     let current = GitHubUpdate.currentVersion
-                    if let url = try release.download(after: current, arm: GitHubUpdate.isAppleSilicon) {
-                        print("update=available current=\(current) latest=\(release.tagName) url=\(url.absoluteString)")
+                    if let package = try release.download(after: current, arm: GitHubUpdate.isAppleSilicon) {
+                        print("update=available current=\(current) latest=\(release.tagName) url=\(package.url.absoluteString)")
                     } else {
                         print("update=latest current=\(current) latest=\(release.tagName)")
                     }

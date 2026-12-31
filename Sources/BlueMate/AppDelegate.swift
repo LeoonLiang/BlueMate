@@ -79,8 +79,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         startOutsideClickMonitor()
         visibleTimer?.invalidate()
         visibleTimer = Timer.scheduledTimer(withTimeInterval: 6, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.model.refresh() }
+            Task { @MainActor in self?.model.poll() }
         }
+        visibleTimer?.tolerance = 1.5
     }
 
     /// `.transient` 捕捉不到菜单栏其他状态项（Wi-Fi 等）上的点击，需要全局监听鼠标按下手动收起

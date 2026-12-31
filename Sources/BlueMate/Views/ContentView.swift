@@ -40,9 +40,6 @@ struct ContentView: View {
                 Label(banner.text, systemImage: banner.isError ? "exclamationmark.triangle.fill" : "info.circle.fill")
                     .foregroundStyle(banner.isError ? Color.red : Color.primary)
                     .font(.callout).lineLimit(4).textSelection(.enabled)
-            } else if !model.blueutilAvailable {
-                Text(L10n.tr("连接和开关蓝牙需要安装 blueutil。请运行 brew install blueutil"))
-                    .font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
             }
             Divider()
             HStack {
@@ -92,7 +89,7 @@ struct ContentView: View {
                 }
             }))
             .toggleStyle(.switch).labelsHidden()
-            .disabled(!model.blueutilAvailable || model.restarting || model.changingPower || !model.busyDevices.isEmpty)
+            .disabled(model.restarting || model.changingPower || !model.busyDevices.isEmpty)
         }
         .padding(.horizontal, 3)
     }
@@ -126,7 +123,7 @@ struct PreferencesView: View {
                     Picker(L10n.tr("连接弹窗"), selection: $model.popupStyle) {
                         ForEach(PopupStyle.allCases, id: \.self) { Text($0.title).tag($0) }
                     }.labelsHidden().pickerStyle(.segmented).id(model.language)
-                    Text(L10n.tr("设备连接时显示 4 秒。电量以系统读数为准。")).font(.caption).foregroundStyle(.secondary)
+                    Text(L10n.trf("设备连接时显示 %.0f 秒。电量以系统读数为准。", ConnectionPopup.displayDuration)).font(.caption).foregroundStyle(.secondary)
                 }
                 .padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
                 VStack(spacing: 10) {
@@ -185,7 +182,10 @@ struct PreferencesView: View {
         .scrollIndicators(.hidden)
         .font(.callout)
         .controlSize(.small)
-        .onAppear { model.refreshLoginStatus() }
+        .onAppear {
+            model.refreshLoginStatus()
+            model.refreshSystemIcon()
+        }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             model.refreshLoginStatus()
         }
@@ -202,7 +202,7 @@ struct PreferencesView: View {
             }
         case .upToDate:
             Label(L10n.tr("已是最新版本"), systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.caption)
-        case .available(let version, _):
+        case .available(let version, _, _):
             Label(L10n.trf("发现新版本 %@", version), systemImage: "sparkles").font(.callout.weight(.medium))
         case .downloading(let progress):
             HStack(spacing: 6) {

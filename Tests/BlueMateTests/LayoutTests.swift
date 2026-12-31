@@ -57,7 +57,6 @@ final class LayoutTests: XCTestCase {
     @MainActor func testLayouts() throws {
         _ = NSApplication.shared
         let model = AppModel()
-        model.blueutilAvailable = true
         let pods = BTDevice(address: "01", name: "AirPods Pro", connected: true, minorType: "Headphones", services: ["A2DP","HFP","AVRCP"], batteries: [Battery("左","82"),Battery("右","79"),Battery("盒","65")].compactMap { $0 })
         model.devices = [pods,
             BTDevice(address: "02", name: "Magic Keyboard", connected: true, minorType: "Keyboard", services: ["HID"]),

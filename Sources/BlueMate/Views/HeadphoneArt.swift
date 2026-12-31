@@ -42,6 +42,10 @@ enum Headphone: String, CaseIterable {
     }
 
     func frames() -> [CGImage] {
+        FrameCache.shared.frames(for: self) { loadFrames() }
+    }
+
+    private func loadFrames() -> [CGImage] {
         let paths = animated ? (0...60).map { String(format: "/%02d", $0) } : [""]
         var images = [CGImage]()
         for path in paths {
@@ -52,6 +56,41 @@ enum Headphone: String, CaseIterable {
             images.append(image)
         }
         return images
+    }
+}
+
+/// 解码后的帧序列最近最少使用缓存，避免每次连接弹窗都重新解码 61 张 PNG。
+private final class FrameCache: @unchecked Sendable {
+    static let shared = FrameCache()
+    private let lock = NSLock()
+    private var storage: [Headphone: [CGImage]] = [:]
+    private var usage: [Headphone] = []
+    private let capacity = 2
+
+    func frames(for product: Headphone, load: () -> [CGImage]) -> [CGImage] {
+        lock.lock()
+        if let cached = storage[product] {
+            touch(product)
+            lock.unlock()
+            return cached
+        }
+        lock.unlock()
+        let loaded = load()
+        guard !loaded.isEmpty else { return [] }
+        lock.lock()
+        storage[product] = loaded
+        touch(product)
+        while usage.count > capacity, let evicted = usage.first {
+            usage.removeFirst()
+            storage[evicted] = nil
+        }
+        lock.unlock()
+        return loaded
+    }
+
+    private func touch(_ product: Headphone) {
+        usage.removeAll { $0 == product }
+        usage.append(product)
     }
 }
 

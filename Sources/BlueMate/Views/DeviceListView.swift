@@ -61,6 +61,7 @@ struct DeviceRow: View {
                 .foregroundStyle(device.connected ? Color.accentColor : .secondary)
                 .frame(width: 30, height: 30)
                 .background((device.connected ? Color.accentColor : .secondary).opacity(0.12), in: Circle())
+                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(device.name).font(.system(size: 12, weight: .medium)).lineLimit(1).truncationMode(.middle)
                 if device.connected && !device.batteries.isEmpty {
@@ -86,7 +87,8 @@ struct DeviceRow: View {
                     model.toggle(device)
                 }
                 .buttonStyle(.bordered).fixedSize()
-                .disabled(!model.blueutilAvailable || model.changingPower || model.restarting || model.scanError != nil)
+                .accessibilityLabel(device.connected ? L10n.trf("断开「%@」", device.name) : L10n.trf("连接「%@」", device.name))
+                .disabled(model.changingPower || model.restarting || model.scanError != nil)
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 8)

@@ -27,7 +27,8 @@ struct BatteryStrip: View {
                     Image(systemName: "battery.\(Int((Double(level.percent) / 25).rounded()) * 25)percent")
                         .foregroundStyle(level.percent <= 20 ? Color.red : Color.green)
                 }
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel([level.label.isEmpty ? nil : L10n.tr(level.label), "\(level.percent)%"].compactMap { $0 }.joined(separator: " "))
             }
         }
         .lineLimit(1)
@@ -146,6 +147,8 @@ private struct AnimatedPopup: View {
 
 @MainActor
 final class ConnectionPopup {
+    static let displayDuration: TimeInterval = 4
+
     var appearance: NSAppearance? {
         didSet { panel?.appearance = appearance }
     }
@@ -203,8 +206,14 @@ final class ConnectionPopup {
         if style != .off, active == nil, !queue.isEmpty { present(queue.removeFirst(), style: style) }
     }
 
+    /// 跟随鼠标所在屏幕，避免多显示器时总是弹在主屏。
+    private static func targetScreen() -> NSScreen? {
+        let mouse = NSEvent.mouseLocation
+        return NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main ?? NSScreen.screens.first
+    }
+
     private func present(_ device: BTDevice, style: PopupStyle) {
-        guard style != .off, let screen = NSScreen.main else { return }
+        guard style != .off, let screen = Self.targetScreen() else { return }
         let compact = style == .compact
         let popup = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
         popup.appearance = appearance
@@ -228,7 +237,7 @@ final class ConnectionPopup {
         panel = popup
         active = presentation
         timeout = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(4))
+            try? await Task.sleep(for: .seconds(Self.displayDuration))
             if !Task.isCancelled { self?.fadeOut(style) }
         }
     }

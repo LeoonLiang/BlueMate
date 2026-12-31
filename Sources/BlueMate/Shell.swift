@@ -13,26 +13,6 @@ struct ShellError: LocalizedError {
 }
 
 enum Shell {
-    /// 从 Finder 启动的 App PATH 很干净，逐个常见目录找
-    static func findExecutable(named name: String) -> String? {
-        let candidates = [
-            "/usr/local/bin/\(name)",
-            "/opt/homebrew/bin/\(name)",
-            "/usr/bin/\(name)",
-            "/bin/\(name)",
-        ]
-        for path in candidates where FileManager.default.isExecutableFile(atPath: path) {
-            return path
-        }
-        if let envPath = ProcessInfo.processInfo.environment["PATH"] {
-            for dir in envPath.split(separator: ":") {
-                let full = "\(dir)/\(name)"
-                if FileManager.default.isExecutableFile(atPath: full) { return full }
-            }
-        }
-        return nil
-    }
-
     /// 同步执行外部命令（请在后台线程调用）。
     /// 输出重定向到临时文件，避免 Pipe 64KB 缓冲写满导致子进程卡死。
     static func runSync(_ executable: String, _ arguments: [String], timeout: TimeInterval = 20) throws -> ProcessResult {

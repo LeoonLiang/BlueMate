@@ -12,8 +12,8 @@ final class UpdateTests: XCTestCase {
 
     func testNumericVersionAndArchitecture() throws {
         let latest = try release("v1.10.0", ["BlueMate-Intel.zip", "BlueMate-Apple-Silicon.zip"])
-        XCTAssertEqual(try latest.download(after: "1.9.9", arm: true)?.lastPathComponent, "BlueMate-Apple-Silicon.zip")
-        XCTAssertEqual(try latest.download(after: "1.9.9", arm: false)?.lastPathComponent, "BlueMate-Intel.zip")
+        XCTAssertEqual(try latest.download(after: "1.9.9", arm: true)?.url.lastPathComponent, "BlueMate-Apple-Silicon.zip")
+        XCTAssertEqual(try latest.download(after: "1.9.9", arm: false)?.url.lastPathComponent, "BlueMate-Intel.zip")
         XCTAssertNil(try latest.download(after: "1.10.0", arm: true))
         XCTAssertNil(try latest.download(after: "2.0.0", arm: false))
     }
@@ -45,8 +45,29 @@ final class UpdateTests: XCTestCase {
 
     func testDownloadURLFallsBackToReleasePath() throws {
         let release = try release("v1.10.0", ["BlueMate-Apple-Silicon.zip"])
-        let url = try XCTUnwrap(try release.download(after: "1.9.9", arm: true))
-        XCTAssertEqual(url.absoluteString, "https://github.com/LeoonLiang/BlueMate/releases/download/v1.10.0/BlueMate-Apple-Silicon.zip")
+        let artifact = try XCTUnwrap(try release.download(after: "1.9.9", arm: true))
+        XCTAssertEqual(artifact.url.absoluteString, "https://github.com/LeoonLiang/BlueMate/releases/download/v1.10.0/BlueMate-Apple-Silicon.zip")
+        XCTAssertNil(artifact.digest)
+    }
+
+    func testDigestParsingAndSHA256() throws {
+        let hex = String(repeating: "a", count: 64)
+        let data = try JSONSerialization.data(withJSONObject: [
+            "tag_name": "v1.10.0",
+            "assets": [["name": "BlueMate-Apple-Silicon.zip", "digest": "sha256:\(hex)"]],
+            "draft": false, "prerelease": false
+        ])
+        let release = try JSONDecoder().decode(GitHubRelease.self, from: data)
+        let artifact = try XCTUnwrap(try release.download(after: "1.9.9", arm: true))
+        XCTAssertEqual(GitHubUpdate.expectedSHA256(from: artifact.digest), hex)
+        XCTAssertNil(GitHubUpdate.expectedSHA256(from: "md5:\(hex)"))
+        XCTAssertNil(GitHubUpdate.expectedSHA256(from: "sha256:xyz"))
+        XCTAssertNil(GitHubUpdate.expectedSHA256(from: nil))
+
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("bm-sha-\(UUID().uuidString)")
+        try Data("hello".utf8).write(to: file)
+        defer { try? FileManager.default.removeItem(at: file) }
+        XCTAssertEqual(try GitHubUpdate.sha256Hex(of: file), "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824")
     }
 }
 

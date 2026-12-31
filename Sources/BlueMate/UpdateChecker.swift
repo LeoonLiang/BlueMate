@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import CryptoKit
 import Foundation
 
 enum UpdateError: LocalizedError {
@@ -8,6 +9,8 @@ enum UpdateError: LocalizedError {
     case badResponse
     case http(Int)
     case unexpectedArchive
+    case notBlueMate
+    case digestMismatch
     case versionMismatch(expected: String, actual: String)
     case notRunningFromApp
     case installFailed(String)
@@ -19,6 +22,8 @@ enum UpdateError: LocalizedError {
         case .badResponse: return L10n.tr("GitHub 返回了无法识别的数据")
         case .http(let status): return L10n.trf("下载失败（HTTP %d）", status)
         case .unexpectedArchive: return L10n.tr("更新包内容不完整")
+        case .notBlueMate: return L10n.tr("更新包不是 BlueMate 应用")
+        case .digestMismatch: return L10n.tr("更新包校验失败：内容与发布记录不一致")
         case .versionMismatch(let expected, let actual): return L10n.trf("更新包版本不符：期望 %@，实际 %@", expected, actual)
         case .notRunningFromApp: return L10n.tr("请先把 BlueMate 放进「应用程序」文件夹再更新")
         case .installFailed(let reason): return L10n.trf("替换应用失败：%@", reason)
@@ -30,10 +35,16 @@ struct GitHubRelease: Decodable {
     struct Asset: Decodable {
         let name: String
         let browserDownloadURL: URL?
+        let digest: String?
 
         enum CodingKeys: String, CodingKey {
-            case name, browserDownloadURL = "browser_download_url"
+            case name, digest, browserDownloadURL = "browser_download_url"
         }
+    }
+
+    struct Artifact: Equatable {
+        let url: URL
+        let digest: String?
     }
 
     let tagName: String
@@ -62,8 +73,8 @@ extension GitHubRelease {
         return false
     }
 
-    /// 返回当前芯片对应的安装包地址；不比 `current` 新时返回 nil；标签非法或缺少安装包时抛错。
-    func download(after current: String, arm: Bool) throws -> URL? {
+    /// 返回当前芯片对应的安装包信息；不比 `current` 新时返回 nil；标签非法或缺少安装包时抛错。
+    func download(after current: String, arm: Bool) throws -> Artifact? {
         guard !draft, !prerelease else { return nil }
         let latest = try Self.versionComponents(tagName)
         let installed = try Self.versionComponents(current)
@@ -72,13 +83,15 @@ extension GitHubRelease {
         guard let asset = assets.first(where: { $0.name == name }) else {
             throw UpdateError.missingAsset(name)
         }
-        if let url = asset.browserDownloadURL { return url }
-        return URL(string: "https://github.com/\(GitHubUpdate.repository)/releases/download/\(tagName)/\(name)")
+        let url = asset.browserDownloadURL
+            ?? URL(string: "https://github.com/\(GitHubUpdate.repository)/releases/download/\(tagName)/\(name)")!
+        return Artifact(url: url, digest: asset.digest)
     }
 }
 
 enum GitHubUpdate {
     static let repository = "LeoonLiang/BlueMate"
+    static let bundleIdentifier = "local.leoon.BlueMate"
     static let appleSiliconAsset = "BlueMate-Apple-Silicon.zip"
     static let intelAsset = "BlueMate-Intel.zip"
 
@@ -123,38 +136,41 @@ enum GitHubUpdate {
         return try JSONDecoder().decode(GitHubRelease.self, from: data)
     }
 
-    static func download(_ url: URL, progress: @escaping @Sendable (Double?) -> Void) async throws -> URL {
+    /// GitHub Release API 的资产摘要形如 `sha256:<hex>`；仅识别 SHA-256。
+    static func expectedSHA256(from digest: String?) -> String? {
+        guard let digest else { return nil }
+        let trimmed = digest.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        guard trimmed.hasPrefix("sha256:") else { return nil }
+        let hex = String(trimmed.dropFirst("sha256:".count))
+        guard hex.count == 64, hex.allSatisfy(\.isHexDigit) else { return nil }
+        return hex
+    }
+
+    static func sha256Hex(of url: URL) throws -> String {
+        var hasher = SHA256()
+        let handle = try FileHandle(forReadingFrom: url)
+        defer { try? handle.close() }
+        while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
+            hasher.update(data: chunk)
+        }
+        return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+
+    static func download(_ url: URL, digest: String?, progress: @escaping @Sendable (Double?) -> Void) async throws -> URL {
         var request = URLRequest(url: url)
         request.setValue("BlueMate", forHTTPHeaderField: "User-Agent")
-        request.timeoutInterval = 120
-        let (bytes, response) = try await URLSession.shared.bytes(for: request)
-        guard let http = response as? HTTPURLResponse else { throw UpdateError.badResponse }
-        guard (200..<300).contains(http.statusCode) else { throw UpdateError.http(http.statusCode) }
-        let expected = http.expectedContentLength
-
         let destination = FileManager.default.temporaryDirectory
             .appendingPathComponent("BlueMate-update-\(UUID().uuidString).zip")
-        FileManager.default.createFile(atPath: destination.path, contents: nil)
-        let handle = try FileHandle(forWritingTo: destination)
-        defer { try? handle.close() }
-
-        var buffer = Data()
-        buffer.reserveCapacity(1 << 16)
-        var received: Int64 = 0
-        for try await byte in bytes {
-            buffer.append(byte)
-            if buffer.count >= 1 << 16 {
-                try handle.write(contentsOf: buffer)
-                received += Int64(buffer.count)
-                buffer.removeAll(keepingCapacity: true)
-                progress(expected > 0 ? min(1, Double(received) / Double(expected)) : nil)
+        let downloader = UpdateDownloadDelegate(destination: destination, onProgress: progress)
+        _ = try await downloader.start(request)
+        if let expected = expectedSHA256(from: digest) {
+            let actual = try sha256Hex(of: destination)
+            guard actual == expected else {
+                try? FileManager.default.removeItem(at: destination)
+                throw UpdateError.digestMismatch
             }
         }
-        if !buffer.isEmpty {
-            try handle.write(contentsOf: buffer)
-            received += Int64(buffer.count)
-        }
-        progress(expected > 0 ? 1 : nil)
+        progress(1)
         return destination
     }
 
@@ -178,9 +194,13 @@ enum GitHubUpdate {
         }
         let extracted = staging.appendingPathComponent("BlueMate.app")
         let plistURL = extracted.appendingPathComponent("Contents/Info.plist")
-        guard let plist = NSDictionary(contentsOf: plistURL),
-              let version = plist["CFBundleShortVersionString"] as? String
-        else { throw UpdateError.unexpectedArchive }
+        guard let plist = NSDictionary(contentsOf: plistURL) else { throw UpdateError.unexpectedArchive }
+        guard plist["CFBundleIdentifier"] as? String == GitHubUpdate.bundleIdentifier else {
+            throw UpdateError.notBlueMate
+        }
+        guard let version = plist["CFBundleShortVersionString"] as? String else {
+            throw UpdateError.unexpectedArchive
+        }
         guard version == wanted else {
             throw UpdateError.versionMismatch(expected: wanted, actual: version)
         }
@@ -218,13 +238,85 @@ enum GitHubUpdate {
     }
 }
 
+/// 用 URLSessionDownloadTask 直接写盘并按字节进度回调，替代逐字节 AsyncBytes 循环。
+private final class UpdateDownloadDelegate: NSObject, URLSessionDownloadDelegate, @unchecked Sendable {
+    private let destination: URL
+    private let onProgress: @Sendable (Double?) -> Void
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<URL, Error>?
+    private var session: URLSession?
+
+    init(destination: URL, onProgress: @escaping @Sendable (Double?) -> Void) {
+        self.destination = destination
+        self.onProgress = onProgress
+    }
+
+    func start(_ request: URLRequest) async throws -> URL {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.timeoutIntervalForRequest = 60
+        configuration.timeoutIntervalForResource = 300
+        let session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        let task = session.downloadTask(with: request)
+        return try await withCheckedThrowingContinuation { continuation in
+            lock.lock()
+            self.continuation = continuation
+            self.session = session
+            lock.unlock()
+            task.resume()
+        }
+    }
+
+    private func finish(_ result: Result<URL, Error>) {
+        lock.lock()
+        let continuation = self.continuation
+        self.continuation = nil
+        let session = self.session
+        self.session = nil
+        lock.unlock()
+        guard let continuation else { return }
+        session?.finishTasksAndInvalidate()
+        continuation.resume(with: result)
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
+        guard totalBytesExpectedToWrite > 0 else {
+            onProgress(nil)
+            return
+        }
+        onProgress(min(1, Double(totalBytesWritten) / Double(totalBytesExpectedToWrite)))
+    }
+
+    func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
+        guard let http = downloadTask.response as? HTTPURLResponse else {
+            finish(.failure(UpdateError.badResponse))
+            return
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            finish(.failure(UpdateError.http(http.statusCode)))
+            return
+        }
+        do {
+            let fm = FileManager.default
+            try? fm.removeItem(at: destination)
+            try fm.moveItem(at: location, to: destination)
+            finish(.success(destination))
+        } catch {
+            finish(.failure(error))
+        }
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
+        if let error { finish(.failure(error)) }
+    }
+}
+
 @MainActor
 final class UpdateController: ObservableObject {
     enum State: Equatable {
         case idle
         case checking
         case upToDate
-        case available(version: String, url: URL)
+        case available(version: String, url: URL, digest: String?)
         case downloading(progress: Double?)
         case installing
         case failed(String)
@@ -247,8 +339,8 @@ final class UpdateController: ObservableObject {
         Task {
             do {
                 let release = try await GitHubUpdate.latestRelease()
-                if let url = try release.download(after: currentVersion, arm: GitHubUpdate.isAppleSilicon) {
-                    state = .available(version: release.tagName, url: url)
+                if let artifact = try release.download(after: currentVersion, arm: GitHubUpdate.isAppleSilicon) {
+                    state = .available(version: release.tagName, url: artifact.url, digest: artifact.digest)
                 } else {
                     state = .upToDate
                 }
@@ -259,11 +351,11 @@ final class UpdateController: ObservableObject {
     }
 
     func install() {
-        guard case .available(let version, let url) = state else { return }
+        guard case .available(let version, let url, let digest) = state else { return }
         state = .downloading(progress: nil)
         Task {
             do {
-                let zip = try await GitHubUpdate.download(url) { [weak self] progress in
+                let zip = try await GitHubUpdate.download(url, digest: digest) { [weak self] progress in
                     Task { @MainActor in
                         guard let self, case .downloading = self.state else { return }
                         self.state = .downloading(progress: progress)

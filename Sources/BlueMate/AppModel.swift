@@ -16,8 +16,7 @@ final class AppModel: ObservableObject {
     @Published var restarting = false
     @Published var banner: ActionBanner?
     @Published var scanError: String?
-    @Published var blueutilAvailable = true
-    @Published var systemBluetoothIconVisible = true
+    @Published var systemBluetoothIconVisible = BluetoothService.systemBluetoothIconVisibleSync()
 
     @Published private(set) var refreshing = false
     @Published private(set) var changingPower = false
@@ -48,12 +47,12 @@ final class AppModel: ObservableObject {
     let updater = UpdateController()
     private var tracker = ConnectionTracker()
     private var pendingRefresh = false
+    private var scanWaiters: [CheckedContinuation<Void, Never>] = []
     private var bannerTask: Task<Void, Never>?
     private var updaterObserver: AnyCancellable?
 
     init() {
         L10n.language = language
-        blueutilAvailable = BluetoothService.blueutilPath != nil
         updaterObserver = updater.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
         }
@@ -83,13 +82,10 @@ final class AppModel: ObservableObject {
         guard !refreshing else { pendingRefresh = true; return }
         refreshing = true
         Task {
-            let scanned = await Task.detached(priority: .userInitiated) {
-                (scan: BluetoothService.scanSync(), sysIconVisible: BluetoothService.systemBluetoothIconVisibleSync())
+            let result = await Task.detached(priority: .userInitiated) {
+                BluetoothService.scanSync()
             }.value
-            let result = scanned.scan
 
-            systemBluetoothIconVisible = scanned.sysIconVisible
-            blueutilAvailable = BluetoothService.blueutilPath != nil
             if let error = result.errorMessage, result.devices.isEmpty {
                 scanError = error
             } else {
@@ -104,26 +100,129 @@ final class AppModel: ObservableObject {
             if pendingRefresh {
                 pendingRefresh = false
                 refresh()
+            } else {
+                resumeScanWaiters()
             }
         }
     }
 
+    /// 轻量轮询：只在原生读取的电源/连接状态与当前列表不一致时才触发完整扫描（面板打开时每 6 秒调用）。
+    func poll() {
+        guard !refreshing else { return }
+        Task {
+            let snapshot = await Task.detached(priority: .utility) {
+                (states: BluetoothService.fastDeviceStatesSync(), power: BluetoothService.controllerPowerStateSync())
+            }.value
+            guard !refreshing else { return }
+            if let power = snapshot.power, power != powered {
+                refresh()
+                return
+            }
+            guard powered, let states = snapshot.states else { return }
+            let current = Dictionary(uniqueKeysWithValues: devices.map { ($0.address, $0.connected) })
+            if states != current { refresh() }
+        }
+    }
+
+    func refreshSystemIcon() {
+        let visible = BluetoothService.systemBluetoothIconVisibleSync()
+        if visible != systemBluetoothIconVisible { systemBluetoothIconVisible = visible }
+    }
+
+    private func scanAndWait() async {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            scanWaiters.append(continuation)
+            refresh()
+        }
+    }
+
+    private func resumeScanWaiters() {
+        let waiters = scanWaiters
+        scanWaiters.removeAll()
+        waiters.forEach { $0.resume() }
+    }
+
+    private func pollScan(until condition: () -> Bool, timeout: TimeInterval) async -> Bool {
+        let deadline = ContinuousClock.now + .seconds(timeout)
+        while true {
+            await scanAndWait()
+            if condition() { return true }
+            if ContinuousClock.now >= deadline || Task.isCancelled { return false }
+            try? await Task.sleep(for: .milliseconds(350))
+        }
+    }
+
+    private func waitForPowerState(_ target: Bool, timeout: TimeInterval) async -> Bool {
+        let deadline = ContinuousClock.now + .seconds(timeout)
+        while ContinuousClock.now < deadline {
+            let state = await Task.detached(priority: .utility) {
+                BluetoothService.controllerPowerStateSync()
+            }.value
+            if state == nil || state == target {
+                await scanAndWait()
+                if state == target { powered = target }
+                if powered == target { return true }
+            }
+            if Task.isCancelled { return false }
+            try? await Task.sleep(for: .milliseconds(300))
+        }
+        await scanAndWait()
+        return false
+    }
+
+    private func waitForBluetoothReady(timeout: TimeInterval) async -> Bool {
+        let deadline = ContinuousClock.now + .seconds(timeout)
+        while ContinuousClock.now < deadline {
+            await scanAndWait()
+            if scanError == nil && powered { return true }
+            if Task.isCancelled { return false }
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        return false
+    }
+
+    private func connectDevices(_ addresses: [String]) async {
+        guard !addresses.isEmpty else { return }
+        await withTaskGroup(of: Void.self) { group in
+            for address in addresses {
+                group.addTask {
+                    try? await Task.detached(priority: .userInitiated) {
+                        try BluetoothService.setConnection(address: address, connect: true)
+                    }.value
+                }
+            }
+        }
+    }
+
+    private func reconnect(_ addresses: [String]) async {
+        guard !addresses.isEmpty else { return }
+        await connectDevices(addresses)
+        try? await Task.sleep(for: .milliseconds(700))
+        await scanAndWait()
+        await connectDevices(addresses.filter { address in
+            devices.first(where: { $0.address == address })?.connected != true
+        })
+    }
+
     func toggle(_ device: BTDevice) {
         guard !busyDevices.contains(device.address) else { return }
+        let targetConnected = !device.connected
         busyDevices.insert(device.address)
         Task {
             defer { busyDevices.remove(device.address) }
             do {
                 try await Task.detached(priority: .userInitiated) {
-                    try BluetoothService.setConnection(address: device.address, connect: !device.connected)
+                    try BluetoothService.setConnection(address: device.address, connect: targetConnected)
                 }.value
-                try? await Task.sleep(nanoseconds: 1_200_000_000)
-                refresh()
-                // 连接/断开真正生效需要几秒（音频设备还要等 A2DP 协商），再补一次刷新
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
-                refresh()
+                let confirmed = await pollScan(until: {
+                    self.devices.first(where: { $0.address == device.address })?.connected == targetConnected
+                }, timeout: 8)
+                if !confirmed {
+                    showBanner(L10n.tr(targetConnected ? "连接超时，请重试" : "断开超时，请重试"), isError: true)
+                }
             } catch {
                 showBanner(error.localizedDescription, isError: true)
+                refresh()
             }
         }
     }
@@ -140,16 +239,19 @@ final class AppModel: ObservableObject {
                     try BluetoothService.restartDaemonSync()
                 }.value
                 showBanner(L10n.tr("蓝牙已重启，等待设备回连…"), isError: false)
-                try? await Task.sleep(nanoseconds: 3_500_000_000)
-                if let blueutil = BluetoothService.blueutilPath {
-                    for address in previouslyConnected {
-                        _ = try? await Task.detached(priority: .userInitiated) {
-                            try Shell.runSync(blueutil, ["--connect", address], timeout: 10)
-                        }.value
-                    }
+                guard await waitForBluetoothReady(timeout: 10) else {
+                    showBanner(L10n.tr("蓝牙服务未恢复，请稍后重试"), isError: true)
+                    return
                 }
-                try? await Task.sleep(nanoseconds: 2_500_000_000)
-                refresh()
+                await reconnect(previouslyConnected)
+                if !previouslyConnected.isEmpty {
+                    _ = await pollScan(until: {
+                        previouslyConnected.allSatisfy { address in
+                            self.devices.first(where: { $0.address == address })?.connected == true
+                        }
+                    }, timeout: 10)
+                }
+                await scanAndWait()
                 showBanner(L10n.tr("蓝牙已重启完成"), isError: false)
             } catch {
                 showBanner(error.localizedDescription, isError: true)
@@ -166,9 +268,11 @@ final class AppModel: ObservableObject {
                 try await Task.detached(priority: .userInitiated) {
                     try BluetoothService.setPowerSync(on)
                 }.value
-                try? await Task.sleep(nanoseconds: 1_000_000_000)
-                refresh()
-                showBanner(L10n.tr(on ? "蓝牙已开启" : "蓝牙已关闭"), isError: false)
+                if await waitForPowerState(on, timeout: 6) {
+                    showBanner(L10n.tr(on ? "蓝牙已开启" : "蓝牙已关闭"), isError: false)
+                } else {
+                    showBanner(L10n.tr("操作超时，请重试"), isError: true)
+                }
             } catch {
                 showBanner(error.localizedDescription, isError: true)
                 refresh()
@@ -183,12 +287,15 @@ final class AppModel: ObservableObject {
                 try await Task.detached(priority: .userInitiated) {
                     try BluetoothService.setSystemBluetoothIconVisibleSync(target)
                 }.value
-                try? await Task.sleep(nanoseconds: 1_200_000_000)
-                refresh()
-                showBanner(L10n.tr(target ? "已恢复显示系统蓝牙图标" : "已隐藏系统蓝牙图标，由蓝牙管家接管该位置"), isError: false)
+                refreshSystemIcon()
+                if systemBluetoothIconVisible == target {
+                    showBanner(L10n.tr(target ? "已恢复显示系统蓝牙图标" : "已隐藏系统蓝牙图标，由蓝牙管家接管该位置"), isError: false)
+                } else {
+                    showBanner(L10n.tr("切换系统蓝牙图标失败"), isError: true)
+                }
             } catch {
                 showBanner(error.localizedDescription, isError: true)
-                refresh()
+                refreshSystemIcon()
             }
         }
     }

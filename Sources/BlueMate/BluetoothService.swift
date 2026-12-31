@@ -1,10 +1,9 @@
 import Foundation
+import IOBluetooth
 
 enum BluetoothService {
     static let systemProfilerPath = "/usr/sbin/system_profiler"
     static let osascriptPath = "/usr/bin/osascript"
-
-    static var blueutilPath: String? { Shell.findExecutable(named: "blueutil") }
 
     // MARK: - 设备扫描（system_profiler -json，约 0.1 秒）
 
@@ -91,7 +90,7 @@ enum BluetoothService {
             for entry in entries {
                 for (name, record) in entry {
                     guard let rawAddress = record.device_address else { continue }
-                    let address = rawAddress.uppercased().replacingOccurrences(of: "-", with: ":")
+                    let address = normalizeAddress(rawAddress)
                     let services = parseServices(record.device_services)
                     if let index = devices.firstIndex(where: { $0.address == address }) {
                         if connected {
@@ -138,11 +137,33 @@ enum BluetoothService {
         return inner.split(whereSeparator: { $0 == " " }).map(String.init)
     }
 
-    // MARK: - 动作
+    static func normalizeAddress(_ raw: String) -> String {
+        raw.uppercased().replacingOccurrences(of: "-", with: ":")
+    }
+
+    /// 不启动子进程，仅通过 IOBluetooth 读取配对设备与连接状态；供面板打开时的轻量轮询使用。
+    static func fastDeviceStatesSync() -> [String: Bool]? {
+        guard let paired = IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] else { return nil }
+        var states: [String: Bool] = [:]
+        for device in paired {
+            guard let address = device.addressString else { continue }
+            states[normalizeAddress(address)] = device.isConnected()
+        }
+        return states
+    }
+
+    // MARK: - 动作（调用随应用内置的 blueutil）
+
+    static var bundledBlueutilPath: String? {
+        guard let path = Bundle.main.resourceURL?.appendingPathComponent("blueutil").path,
+              FileManager.default.isExecutableFile(atPath: path)
+        else { return nil }
+        return path
+    }
 
     private static func runBlueutil(_ arguments: [String], timeout: TimeInterval = 20) throws -> ProcessResult {
-        guard let path = blueutilPath else {
-            throw ShellError(message: L10n.tr("未找到 blueutil，请先执行：brew install blueutil"))
+        guard let path = bundledBlueutilPath else {
+            throw ShellError(message: L10n.tr("内置的 blueutil 不可用，请重新安装 BlueMate"))
         }
         return try Shell.runSync(path, arguments, timeout: timeout)
     }
@@ -169,6 +190,21 @@ enum BluetoothService {
         }
     }
 
+    private typealias PowerStateGetter = @convention(c) () -> Int32
+
+    // 与 blueutil 使用同一个 IOBluetooth 电源状态符号；只读取，供面板轮询判断电源是否变化。
+    private static let powerStateGetter: PowerStateGetter? = {
+        guard let handle = dlopen("/System/Library/Frameworks/IOBluetooth.framework/IOBluetooth", RTLD_LAZY) else {
+            return nil
+        }
+        return dlsym(handle, "IOBluetoothPreferenceGetControllerPowerState")
+            .map { unsafeBitCast($0, to: PowerStateGetter.self) }
+    }()
+
+    static func controllerPowerStateSync() -> Bool? {
+        powerStateGetter.map { $0() != 0 }
+    }
+
     /// 结束 bluetoothd，launchd 会自动拉起；需要管理员授权（系统密码弹窗）
     static func restartDaemonSync() throws {
         let script = "do shell script \"killall bluetoothd\" with administrator privileges"
@@ -190,11 +226,14 @@ enum BluetoothService {
     /// com.apple.controlcenter（-currentHost）里 Bluetooth 模块可见性：
     /// 18 = 菜单栏 + 控制中心，8 = 仅控制中心（菜单栏图标隐藏）
     static func systemBluetoothIconVisibleSync() -> Bool {
-        guard let result = try? Shell.runSync(defaultsPath, ["-currentHost", "read", controlCenterDomain, "Bluetooth"], timeout: 10),
-              result.ok
-        else { return true }
-        let value = result.stdout.trimmingCharacters(in: .whitespacesAndNewlines)
-        return value != "8"
+        let value = CFPreferencesCopyValue(
+            "Bluetooth" as CFString,
+            controlCenterDomain as CFString,
+            kCFPreferencesCurrentUser,
+            kCFPreferencesCurrentHost
+        )
+        guard let number = value as? Int else { return true }
+        return number != 8
     }
 
     static func setSystemBluetoothIconVisibleSync(_ visible: Bool) throws {

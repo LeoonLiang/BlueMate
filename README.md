@@ -1,6 +1,6 @@
 # BlueMate · 蓝牙管家
 
-原生 macOS 菜单栏蓝牙管理工具：一键连接与断开设备，设备连上时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。零第三方依赖（SwiftUI + AppKit），完全免费开源。
+原生 macOS 菜单栏蓝牙管理工具：一键连接与断开设备，设备连上时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。界面零第三方框架依赖（SwiftUI + AppKit），内置 blueutil，安装后即可使用，完全免费开源。
 
 [![Star](https://img.shields.io/github/stars/LeoonLiang/BlueMate?style=for-the-badge&logo=github&label=Star&color=0a0a0a)](https://github.com/LeoonLiang/BlueMate/stargazers)
 [![Release](https://img.shields.io/github/v/release/LeoonLiang/BlueMate?style=for-the-badge&color=0a0a0a)](https://github.com/LeoonLiang/BlueMate/releases/latest)
@@ -29,13 +29,13 @@
 
 1. 解压 zip，将 `BlueMate.app` 拖入「应用程序」文件夹。
 2. 首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 `xattr -dr com.apple.quarantine /Applications/BlueMate.app`。
-3. 连接与开关设备依赖 [`blueutil`](https://github.com/toy/blueutil)：`brew install blueutil`。
-4. 在 BlueMate 设置里打开「登录时自动启动」。若 macOS 要求批准，点击「前往系统设置…」并允许 BlueMate。
-5. 之后的版本在「设置 → 软件更新」一键检查并自动安装。
+3. 在 BlueMate 设置里打开「登录时自动启动」。若 macOS 要求批准，点击「前往系统设置…」并允许 BlueMate。
+4. 之后的版本在「设置 → 软件更新」一键检查并自动安装。
 
 ## 功能
 
 - **设备管理**：列出所有已配对设备，按连接状态分组；一键连接 / 断开；音频设备按系统提供的信息显示「音乐和通话」「音乐播放」或「语音通话」；右键复制地址、指定连接弹窗配图
+- **即装即用**：连接、断开与蓝牙开关由随应用内置的 [blueutil](https://github.com/toy/blueutil) 完成，无需另行安装任何命令行工具
 - **连接弹窗**：居中卡片或右上角胶囊（屏幕右上角），显示电量（左耳、右耳、充电盒）与 61 帧开盖动画，持续 4 秒，多台设备依次排队；设置里可按型号「预览」
 - **播放提醒**：已连接的音频设备有服务信息但缺少立体声播放协议时，提示「音乐可能无声，试试重新连接」。系统未返回服务信息时只显示设备类型
 - **重启蓝牙**：一键结束卡死的 `bluetoothd`（系统密码弹窗授权），等待系统拉起后自动重连之前的设备，专治「连上耳机没声音」
@@ -56,7 +56,7 @@
 
 ### 蓝牙权限（TCC）
 
-蓝牙管家通过子进程调用 `blueutil` 访问蓝牙，需要 Info.plist 里的 `NSBluetoothAlwaysUsageDescription`；首次监听或控制设备时可能弹出系统授权「BlueMate.app 想要使用蓝牙」，点**允许**即可（之后静默）。
+蓝牙管家通过内置的 blueutil 访问蓝牙，需要 Info.plist 里的 `NSBluetoothAlwaysUsageDescription`；首次监听或控制设备时可能弹出系统授权「BlueMate.app 想要使用蓝牙」，点**允许**即可（之后静默）。
 
 本项目为 ad-hoc 签名，每次安装或更新都会改变 cdhash，TCC 授权会失效，下次操作需再点一次允许（或到 系统设置 → 隐私与安全性 → 蓝牙 手动开启）。
 
@@ -66,7 +66,7 @@
 
 - 按数字比较三段版本号，只有远端更新时才提示「发现新版本」
 - 根据当前芯片选择安装包：Apple Silicon 取 `BlueMate-Apple-Silicon.zip`，Intel 取 `BlueMate-Intel.zip`；缺少对应安装包则拒绝更新
-- 点击「下载并更新」后下载安装包，`ditto` 解压并校验 `Info.plist` 版本号，再原子替换当前 `.app` 并重启应用；失败会保留旧版本并显示原因
+- 点击「下载并更新」后下载安装包（校验 Release 提供的 SHA-256 摘要），`ditto` 解压并校验 `Info.plist` 版本号与应用标识，再原子替换当前 `.app` 并重启应用；失败会保留旧版本并显示原因
 - 命令行自检：`dist/BlueMate.app/Contents/MacOS/BlueMate --check-update` 打印 `update=latest` 或 `update=available … url=…`
 
 ## 欢迎 PR 更多产品动画
@@ -112,8 +112,7 @@ swift build && .build/debug/BlueMate --selftest
 ## 依赖
 
 - macOS 13+
-- [`brew install blueutil`](https://github.com/toy/blueutil)（连接 / 断开 / 开关动作）
-- 构建需要 Xcode 26 或更高版本（Swift 5.9+ 工具链）
+- 构建需要 Xcode 26 或更高版本（Swift 5.9+ 工具链；`scripts/build-app.sh` 会用其 `clang` 编译内置的 blueutil）
 
 ## 结构
 
@@ -124,7 +123,7 @@ Sources/BlueMate/
   BlueMateIcon.swift       自绘蓝牙符文模板图标
   Models.swift             BTDevice / ScanResult
   Shell.swift              外部命令执行（临时文件重定向，防 Pipe 阻塞）
-  BluetoothService.swift   system_profiler -json 解析、blueutil 动作、重启 bluetoothd、系统蓝牙图标显隐
+  BluetoothService.swift   system_profiler -json 解析、内置 blueutil 调用、快速状态查询、重启 bluetoothd、系统蓝牙图标显隐
   AppModel.swift           设备列表、主题偏好和操作状态
   ConnectionMonitor.swift  IOBluetooth 连接和断开事件
   Preferences.swift        登录项与面板外观
@@ -137,9 +136,10 @@ Sources/BlueMate/
     HeadphoneArt.swift     产品素材、帧序列播放与型号匹配
 site/                      GitHub Pages 产品主页（index.html、assets/）
 scripts/
-  build-app.sh             本地构建 dist/BlueMate.app
+  build-app.sh             本地构建 dist/BlueMate.app（编译内置 blueutil）
   release.sh               发版：固化 CHANGELOG、更新 Info.plist、打 tag 推送
   render-freeclip.py       用 Pillow 重新生成 FreeClip 帧序列
+Vendor/blueutil/           内置的 blueutil 2.14.0 源码与 MIT 许可
 .github/workflows/         release.yml / pages.yml / ci.yml
 CHANGELOG.md               版本记录（Release 说明来源）
 ```
@@ -147,5 +147,7 @@ CHANGELOG.md               版本记录（Release 说明来源）
 ## 许可
 
 代码以 [MIT License](LICENSE) 开源。
+
+内置的 [blueutil](https://github.com/toy/blueutil) 2.14.0 以 MIT License 分发，许可文本见 `Vendor/blueutil/LICENSE.txt`。
 
 Apple AirPods、HUAWEI FreeClip、Beats 等产品图与模型渲染序列的权利归原权利人，随应用分发仅用于产品功能展示，不随 MIT 协议授权。

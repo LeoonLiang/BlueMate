@@ -4,7 +4,7 @@
   /* ---------- language ---------- */
 
   const LANG_KEY = "bluemate-lang";
-  const FALLBACK_VERSION = "v1.0.0";
+  const FALLBACK_VERSION = "v1.1.0";
 
   const I18N = {
     zh: {
@@ -84,7 +84,7 @@
       "install.title": "安装说明",
       "install.step1": "解压 zip，将 <code>BlueMate.app</code> 拖入「应用程序」文件夹。",
       "install.step2": "首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>。",
-      "install.step3": "连接与开关设备依赖 <code>blueutil</code>：<code>brew install blueutil</code>。",
+      "install.step3": "无需安装额外工具：应用已内置 blueutil，安装后即可连接、断开与开关蓝牙。",
       "install.step4": "在设置里打开「登录时自动启动」。之后的版本在「设置 → 软件更新」一键检查并自动安装。",
       "install.note": "应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可。也可以前往 <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a> 手动下载任意版本。",
 
@@ -185,7 +185,7 @@
       "install.title": "Installation",
       "install.step1": "Unzip the archive and drag <code>BlueMate.app</code> into the Applications folder.",
       "install.step2": "If macOS says the developer cannot be verified on first launch: right-click BlueMate and choose Open, or run <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>.",
-      "install.step3": "Connecting devices and toggling Bluetooth requires <code>blueutil</code>: <code>brew install blueutil</code>.",
+      "install.step3": "No extra tools needed: blueutil is bundled with the app, so connecting, disconnecting and toggling Bluetooth work right after install.",
       "install.step4": "Turn on “Launch at Login” in Settings. Future versions can be checked and installed in one click via Settings → Software Update.",
       "install.note": "The app is ad-hoc signed, so macOS may ask for Bluetooth permission again after each update — just click Allow. You can also download any version manually from <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a>.",
 
