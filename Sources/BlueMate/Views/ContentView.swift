@@ -97,6 +97,7 @@ struct ContentView: View {
 
 struct PreferencesView: View {
     @EnvironmentObject var model: AppModel
+    @State private var showingReminderHelp = false
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
@@ -115,15 +116,38 @@ struct PreferencesView: View {
                         Label(L10n.tr("连接弹窗"), systemImage: "rectangle.on.rectangle").font(.callout.weight(.semibold))
                         Spacer()
                         Menu(L10n.tr("预览")) {
-                            ForEach(Headphone.allCases, id: \.self) { product in
-                                Button(product.title) { model.preview?(product.title) }
+                            ForEach(model.artwork.installedProducts) { product in
+                                Button(product.title) { model.preview?(product) }
                             }
-                        }.fixedSize().disabled(model.popupStyle == .off)
+                        }.fixedSize().disabled(model.popupStyle == .off || model.artwork.installedProducts.isEmpty)
                     }
                     Picker(L10n.tr("连接弹窗"), selection: $model.popupStyle) {
                         ForEach(PopupStyle.allCases, id: \.self) { Text($0.title).tag($0) }
                     }.labelsHidden().pickerStyle(.segmented).id(model.language)
                     Text(L10n.trf("设备连接时显示 %.0f 秒。电量以系统读数为准。", ConnectionPopup.displayDuration)).font(.caption).foregroundStyle(.secondary)
+                    Divider()
+                    HStack(spacing: 4) {
+                        Label(L10n.tr("重复连接提醒"), systemImage: "bell.badge").font(.callout.weight(.semibold))
+                        Button { showingReminderHelp.toggle() } label: {
+                            Image(systemName: showingReminderHelp ? "questionmark.circle.fill" : "questionmark.circle")
+                                .foregroundStyle(.secondary)
+                                .frame(width: 18, height: 18)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .help(reminderHelp)
+                        .accessibilityLabel(reminderHelp)
+                        Spacer()
+                    }
+                    Picker(L10n.tr("重复连接提醒"), selection: $model.reminderMode) {
+                        ForEach(ReminderMode.allCases, id: \.self) { Text($0.title).tag($0) }
+                    }.labelsHidden().pickerStyle(.segmented).id(model.language)
+                    .disabled(model.popupStyle == .off)
+                    if showingReminderHelp {
+                        Text(reminderHelp).font(.caption).foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .transition(.opacity)
+                    }
                 }
                 .padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
                 VStack(spacing: 10) {
@@ -171,9 +195,48 @@ struct PreferencesView: View {
                     }
                     Divider()
                     HStack(spacing: 8) {
-                        updateStatus
+                        Text(L10n.tr("查看更新内容并安装新版本。")).font(.caption).foregroundStyle(.secondary)
                         Spacer(minLength: 0)
-                        updateButton
+                        Button(L10n.tr("检查更新…")) { model.onShowUpdate?() }.buttonStyle(.bordered)
+                    }
+                }
+                .padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                VStack(spacing: 10) {
+                    HStack {
+                        Label(L10n.tr("素材库"), systemImage: "headphones")
+                        Spacer()
+                        Text(L10n.trf("已安装 %d 款", model.artwork.installedProducts.count))
+                            .foregroundStyle(.secondary)
+                    }
+                    Divider()
+                    HStack(spacing: 8) {
+                        Text(L10n.tr("按需下载、更新或删除耳机配图。")).font(.caption).foregroundStyle(.secondary)
+                        Spacer(minLength: 0)
+                        Button(L10n.tr("管理素材…")) { model.onShowArtwork?() }.buttonStyle(.bordered)
+                    }
+                }
+                .padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
+                VStack(alignment: .leading, spacing: 10) {
+                    Label(L10n.tr("关于"), systemImage: "info.circle").font(.callout.weight(.semibold))
+                    HStack(spacing: 10) {
+                        Image(nsImage: BlueMateIcon.appIcon()).resizable().frame(width: 38, height: 38)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(L10n.tr("BlueMate 蓝牙管家")).font(.callout.weight(.semibold))
+                            Text(L10n.trf("版本 %@（%@）· MIT License", model.updater.currentVersion, model.updater.currentBuild))
+                                .font(.caption).foregroundStyle(.secondary)
+                        }
+                        Spacer(minLength: 0)
+                        Button(L10n.tr("作者 LeoonLiang")) { open("https://github.com/LeoonLiang") }
+                            .buttonStyle(.link)
+                    }
+                    Text(L10n.tr("原生 macOS 菜单栏蓝牙管理工具：一键连接、连接弹窗、电量显示与蓝牙修复。"))
+                        .font(.caption).foregroundStyle(.secondary)
+                    Divider()
+                    HStack(spacing: 10) {
+                        Button(L10n.tr("GitHub 仓库")) { open("https://github.com/LeoonLiang/BlueMate") }.buttonStyle(.link)
+                        Button(L10n.tr("官网")) { open("https://leoonliang.github.io/BlueMate/") }.buttonStyle(.link)
+                        Spacer()
+                        Text("© 2026 LeoonLiang").font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .padding(12).background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
@@ -191,44 +254,12 @@ struct PreferencesView: View {
         }
     }
 
-    @ViewBuilder private var updateStatus: some View {
-        switch model.updater.state {
-        case .idle:
-            Text(L10n.tr("从 GitHub 检查新版本并自动安装。")).font(.caption).foregroundStyle(.secondary)
-        case .checking:
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
-                Text(L10n.tr("正在检查…"))
-            }
-        case .upToDate:
-            Label(L10n.tr("已是最新版本"), systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.caption)
-        case .available(let version, _, _):
-            Label(L10n.trf("发现新版本 %@", version), systemImage: "sparkles").font(.callout.weight(.medium))
-        case .downloading(let progress):
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
-                Text(progress.map { L10n.trf("正在下载 %d%%", Int($0 * 100)) } ?? L10n.tr("正在下载…"))
-            }
-        case .installing:
-            HStack(spacing: 6) {
-                ProgressView().controlSize(.small)
-                Text(L10n.tr("正在安装并重启…"))
-            }
-        case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.red).font(.caption).lineLimit(3)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+    private var reminderHelp: String {
+        L10n.trf("同一设备 %d 分钟内再次连接时，只更新设备列表与电量，不再重复弹窗。手动点击「连接」始终会弹出。",
+                 Int(ConnectionTracker.reconnectWindow / 60))
     }
 
-    @ViewBuilder private var updateButton: some View {
-        switch model.updater.state {
-        case .available:
-            Button(L10n.tr("下载并更新")) { model.updater.install() }.buttonStyle(.borderedProminent)
-        case .checking, .downloading, .installing:
-            EmptyView()
-        default:
-            Button(L10n.tr("检查更新")) { model.updater.check() }.buttonStyle(.bordered)
-        }
+    private func open(_ string: String) {
+        if let url = URL(string: string) { NSWorkspace.shared.open(url) }
     }
 }

@@ -86,13 +86,48 @@ struct Battery: Hashable {
 }
 
 struct ConnectionTracker {
-    private var previous: Set<String>?
+    /// 同一设备在这段时间内重连不重复弹窗，除非手动点击「连接」。
+    static let reconnectWindow: TimeInterval = 300
 
-    mutating func update(_ current: [String]) -> [String] {
-        defer { previous = Set(current) }
-        guard let previous else { return [] }
-        return current.filter { !previous.contains($0) }
+    private var previous: Set<String>?
+    private var lastSeen: [String: Date] = [:]
+    private var forced: Set<String> = []
+
+    mutating func force(_ id: String) { forced.insert(id) }
+
+    mutating func cancelForce(_ id: String) { forced.remove(id) }
+
+    mutating func update(_ current: [String], mode: ReminderMode = .smart, now: Date = Date()) -> [String] {
+        let currentSet = Set(current)
+        guard let previous else {
+            self.previous = currentSet
+            lastSeen = Dictionary(uniqueKeysWithValues: currentSet.map { ($0, now) })
+            forced.subtract(currentSet)
+            return []
+        }
+        var reminded: [String] = []
+        for id in current where !previous.contains(id) {
+            let manual = forced.remove(id) != nil
+            if manual || mode == .always {
+                reminded.append(id)
+            } else if let seen = lastSeen[id], now.timeIntervalSince(seen) < Self.reconnectWindow {
+                continue
+            } else {
+                reminded.append(id)
+            }
+        }
+        self.previous = currentSet
+        forced.subtract(currentSet)
+        lastSeen = lastSeen.filter { currentSet.contains($0.key) || now.timeIntervalSince($0.value) < Self.reconnectWindow }
+        for id in currentSet { lastSeen[id] = now }
+        return reminded
     }
+}
+
+enum ReminderMode: String, CaseIterable {
+    case smart = "短时重连不重复", always = "总是提醒"
+
+    var title: String { L10n.tr(rawValue) }
 }
 
 enum Theme: String, CaseIterable {

@@ -40,20 +40,32 @@ final class AppModel: ObservableObject {
             refresh()
         }
     }
+    @Published var reminderMode = ReminderMode(rawValue: UserDefaults.standard.string(forKey: "reminderMode") ?? "") ?? .smart {
+        didSet {
+            UserDefaults.standard.set(reminderMode.rawValue, forKey: "reminderMode")
+        }
+    }
     var onThemeChange: ((Theme) -> Void)?
     var onStyleChange: ((PopupStyle) -> Void)?
     var onScan: (([BTDevice], [String]) -> Void)?
-    var preview: ((String) -> Void)?
+    var preview: ((ArtProduct) -> Void)?
+    var onShowUpdate: (() -> Void)?
+    var onShowArtwork: (() -> Void)?
+    let artwork = ArtworkStore()
     let updater = UpdateController()
     private var tracker = ConnectionTracker()
     private var pendingRefresh = false
     private var scanWaiters: [CheckedContinuation<Void, Never>] = []
     private var bannerTask: Task<Void, Never>?
     private var updaterObserver: AnyCancellable?
+    private var artworkObserver: AnyCancellable?
 
     init() {
         L10n.language = language
         updaterObserver = updater.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+        }
+        artworkObserver = artwork.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
         }
     }
@@ -93,7 +105,7 @@ final class AppModel: ObservableObject {
                 powered = result.powered
                 devices = result.devices
                 let connected = powered ? devices.filter(\.connected) : []
-                let added = tracker.update(connected.map(\.id))
+                let added = tracker.update(connected.map(\.id), mode: reminderMode)
                 onScan?(connected, added)
             }
             refreshing = false
@@ -208,6 +220,7 @@ final class AppModel: ObservableObject {
         guard !busyDevices.contains(device.address) else { return }
         let targetConnected = !device.connected
         busyDevices.insert(device.address)
+        if targetConnected { tracker.force(device.address) }
         Task {
             defer { busyDevices.remove(device.address) }
             do {
@@ -218,9 +231,11 @@ final class AppModel: ObservableObject {
                     self.devices.first(where: { $0.address == device.address })?.connected == targetConnected
                 }, timeout: 8)
                 if !confirmed {
+                    if targetConnected { tracker.cancelForce(device.address) }
                     showBanner(L10n.tr(targetConnected ? "连接超时，请重试" : "断开超时，请重试"), isError: true)
                 }
             } catch {
+                if targetConnected { tracker.cancelForce(device.address) }
                 showBanner(error.localizedDescription, isError: true)
                 refresh()
             }

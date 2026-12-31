@@ -6,7 +6,7 @@ final class LayoutTests: XCTestCase {
     @MainActor func testPopupQueueAndDisconnect() throws {
         _ = NSApplication.shared
         guard NSScreen.main != nil else { throw XCTSkip("No display") }
-        let popup = ConnectionPopup()
+        let popup = ConnectionPopup(artwork: ArtworkStore())
         defer { popup.clear() }
         let first = BTDevice(address: "A", name: "测试耳机", connected: true, minorType: "Headphones", services: [])
         let second = BTDevice(address: "B", name: "测试键盘", connected: true, minorType: "Keyboard", services: [])
@@ -34,9 +34,11 @@ final class LayoutTests: XCTestCase {
         _ = NSApplication.shared
         guard NSScreen.main != nil else { throw XCTSkip("No display") }
         let existing = NSApp.windows
-        let popup = ConnectionPopup()
+        let store = ArtworkStore()
+        let popup = ConnectionPopup(artwork: store)
         defer { popup.clear() }
-        popup.preview(style: .card, name: "HUAWEI FreeClip")
+        let product = try XCTUnwrap(store.product(id: "airpods-pro"))
+        popup.preview(style: .card, product: product)
         let panel = try XCTUnwrap(NSApp.windows.first { !existing.contains($0) && $0 is NSPanel && $0.isVisible })
         func productLayer(_ layer: CALayer) -> CALayer? {
             if layer.animation(forKey: "opening") != nil { return layer }
@@ -73,12 +75,17 @@ final class LayoutTests: XCTestCase {
         for language in [AppLanguage.zh, .en] {
             model.language = language
             let suffix = language == .zh ? "" : "-en"
+            let artworkProduct = model.artwork.product(id: "airpods-pro")
+            let artworkURL = artworkProduct.flatMap { model.artwork.fileURL(for: $0) }
             for dark in [true, false] {
                 let main = ContentView().environmentObject(model)
                 try render(main, "devices\(suffix)", 344, 432, dark)
                 try render(PreferencesView().environmentObject(model).frame(width: 316, height: 440), "settings\(suffix)", 316, 440, dark)
-                try render(ConnectionView(device: pods, compact: false, preview: false, close: {}), "card\(suffix)", 338, 318, dark)
-                try render(ConnectionView(device: pods, compact: true, preview: false, close: {}), "compact\(suffix)", 342, 78, dark)
+                try render(PreferencesView().environmentObject(model).frame(width: 316, height: 760), "settings-full\(suffix)", 316, 760, dark)
+                try render(UpdateDialogView().environmentObject(model), "update\(suffix)", 440, 430, dark)
+                try render(ArtworkDialogView().environmentObject(model), "artwork\(suffix)", 440, 520, dark)
+                try render(ConnectionView(device: pods, product: artworkProduct, artURL: artworkURL, compact: false, preview: false, close: {}), "card\(suffix)", 338, 318, dark)
+                try render(ConnectionView(device: pods, product: artworkProduct, artURL: artworkURL, compact: true, preview: false, close: {}), "compact\(suffix)", 342, 78, dark)
             }
         }
     }

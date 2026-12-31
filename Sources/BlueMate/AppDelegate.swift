@@ -12,8 +12,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let model = AppModel()
     private var outsideClickMonitor: Any?
     private lazy var monitor = ConnectionMonitor(model: model)
-    private let popup = ConnectionPopup()
+    private lazy var popup = ConnectionPopup(artwork: model.artwork)
     private var panelTheme: PanelTheme?
+    private var updateWindow: NSWindow?
+    private var artworkWindow: NSWindow?
     private var timer: Timer?
     private var visibleTimer: Timer?
 
@@ -27,10 +29,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             monitor.watch(devices)
             popup.update(devices, added: added, style: model.popupStyle)
         }
-        model.preview = { [weak self] name in
+        model.preview = { [weak self] product in
             guard let self else { return }
-            popup.preview(style: model.popupStyle, name: name)
+            popup.preview(style: model.popupStyle, product: product)
         }
+        model.onShowUpdate = { [weak self] in self?.showUpdateDialog() }
+        model.onShowArtwork = { [weak self] in self?.showArtworkDialog() }
         monitor.setEnabled(model.popupStyle != .off)
         model.refresh()
         timer = Timer.scheduledTimer(withTimeInterval: 45, repeats: true) { [weak self] _ in
@@ -106,6 +110,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if popover.isShown {
             popover.performClose(nil)
         }
+    }
+
+    private func makeWindow<Content: View>(root: Content, size: NSSize) -> NSWindow {
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
+                              styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentViewController = NSHostingController(rootView: root.environmentObject(model))
+        window.setContentSize(size)
+        return window
+    }
+
+    private func present(_ window: NSWindow, title: String) {
+        window.title = L10n.tr(title)
+        if let screen = NSScreen.screens.first(where: { NSMouseInRect(NSEvent.mouseLocation, $0.frame, false) }) ?? NSScreen.main {
+            let visible = screen.visibleFrame
+            window.setFrameOrigin(NSPoint(x: visible.midX - window.frame.width / 2, y: visible.midY - window.frame.height / 2))
+        }
+        NSApp.activate(ignoringOtherApps: true)
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    private func showUpdateDialog() {
+        if updateWindow == nil {
+            updateWindow = makeWindow(root: UpdateDialogView(), size: NSSize(width: 440, height: 430))
+        }
+        guard let window = updateWindow else { return }
+        present(window, title: "软件更新")
+        if !model.updater.isBusy { model.updater.check() }
+    }
+
+    private func showArtworkDialog() {
+        if artworkWindow == nil {
+            artworkWindow = makeWindow(root: ArtworkDialogView(), size: NSSize(width: 440, height: 520))
+        }
+        guard let window = artworkWindow else { return }
+        present(window, title: "素材库")
+        Task { await model.artwork.refreshCatalog() }
     }
 }
 

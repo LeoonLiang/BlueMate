@@ -97,7 +97,7 @@
       <article>
         <span class="num">02</span>
         <h3 data-i18n="feature2.title">连接弹窗</h3>
-        <p data-i18n="feature2.body">设备连上的一刻，61 帧开盖动画卡片弹出 4 秒，电量以系统读数为准，多台设备依次排队。可在设置中切换为右上角胶囊或关闭。</p>
+        <p data-i18n="feature2.body">设备连上的一刻，61 帧开盖动画卡片弹出 4 秒，电量以系统读数为准，多台设备依次排队。同一设备 5 分钟内重连不重复弹出（可切换「总是提醒」，点问号看规则），手动点「连接」始终弹出；也可切换为右上角胶囊或关闭。</p>
       </article>
       <article>
         <span class="num">03</span>
@@ -116,8 +116,8 @@
       </article>
       <article>
         <span class="num">06</span>
-        <h3 data-i18n="feature6.title">自动更新</h3>
-        <p data-i18n="feature6.body">设置页显示当前版本，一键从 GitHub Releases 检查更新；按芯片自动下载替换并重启，全程留在应用内完成。</p>
+        <h3 data-i18n="feature6.title">更新与素材库</h3>
+        <p data-i18n="feature6.body">软件更新与素材库拆成两个弹窗：一个查看更新内容并更新应用，一个按需下载、更新或删除耳机素材；素材托管在远端清单，新增素材无需等待发版。</p>
       </article>
     </div>
   </section>
@@ -138,12 +138,12 @@
         <figcaption data-i18n="shots.devicesDarkCaption">设备列表 · 深色</figcaption>
       </figure>
       <figure>
-        <img src="assets/screenshots/settings-light.png" width="632" height="790" alt="BlueMate 设置页浅色外观：外观、连接弹窗、登录项、故障排查与软件更新" loading="lazy" data-i18n-attr="alt:shots.settingsLightAlt">
-        <figcaption data-i18n="shots.settingsLightCaption">设置与更新 · 浅色</figcaption>
+        <img src="assets/screenshots/settings-light.png" width="632" height="790" alt="BlueMate 设置页浅色外观：语言、外观、连接弹窗、重复连接提醒、登录项与故障排查" loading="lazy" data-i18n-attr="alt:shots.settingsLightAlt">
+        <figcaption data-i18n="shots.settingsLightCaption">设置 · 浅色</figcaption>
       </figure>
       <figure class="figure-dark">
         <img src="assets/screenshots/settings-dark.png" width="632" height="790" alt="BlueMate 设置页深色外观" loading="lazy" data-i18n-attr="alt:shots.settingsDarkAlt">
-        <figcaption data-i18n="shots.settingsDarkCaption">设置与更新 · 深色</figcaption>
+        <figcaption data-i18n="shots.settingsDarkCaption">设置 · 深色</figcaption>
       </figure>
     </div>
   </section>
@@ -172,7 +172,7 @@
         <li><span class="step-num">1</span><p data-i18n-html="install.step1">解压 zip，将 <code>BlueMate.app</code> 拖入「应用程序」文件夹。</p></li>
         <li><span class="step-num">2</span><p data-i18n-html="install.step2">首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>。</p></li>
         <li><span class="step-num">3</span><p data-i18n-html="install.step3">无需安装额外工具：应用已内置 blueutil，安装后即可连接、断开与开关蓝牙。</p></li>
-        <li><span class="step-num">4</span><p data-i18n="install.step4">在设置里打开「登录时自动启动」。之后的版本在「设置 → 软件更新」一键检查并自动安装。</p></li>
+        <li><span class="step-num">4</span><p data-i18n="install.step4">在设置里打开「登录时自动启动」。之后的版本在「软件更新」弹窗检查并安装，耳机素材在「素材库」弹窗按需下载。</p></li>
       </ol>
       <p class="install-note" data-i18n-html="install.note">应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可。也可以前往 <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a> 手动下载任意版本。</p>
     </div>
@@ -182,28 +182,28 @@
     <div class="section-head">
       <p class="eyebrow" data-i18n="contribute.eyebrow">04 — 一起玩</p>
       <h2 data-i18n="contribute.title">欢迎 PR 更多产品动画。</h2>
-      <p class="section-lede" data-i18n="contribute.lede">目前内置 AirPods、AirPods Pro、AirPods Max 与 HUAWEI FreeClip 的 61 帧开盖动画，另有 FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 的静态配图。有新耳机的素材？欢迎提交 PR。</p>
+      <p class="section-lede" data-i18n="contribute.lede">素材托管在远端清单 site/artworks（AirPods、AirPods Pro、AirPods Max 默认内置，其余按需下载）。有新耳机的素材？欢迎提交 PR，合并后无需发版即可生效。</p>
     </div>
     <div class="steps">
       <div class="step-row">
         <span class="num">01</span>
         <div>
-          <h3 data-i18n="contribute.step1Title">准备 61 帧序列</h3>
-          <p data-i18n-html="contribute.step1Body">透明背景 PNG，360×360，命名 <code>00.png</code> 到 <code>60.png</code>，放入 <code>Resources/Headphones/&lt;product&gt;/</code>。两张静态图（<code>.png</code>）同样欢迎。</p>
+          <h3 data-i18n="contribute.step1Title">准备序列或静态图</h3>
+          <p data-i18n-html="contribute.step1Body">61 帧序列排成 8 列、2880×2880 的透明背景 WebP 雪碧图（360×360 一格），或单张静态 PNG，放入 <code>site/artworks/</code>。</p>
         </div>
       </div>
       <div class="step-row">
         <span class="num">02</span>
         <div>
           <h3 data-i18n="contribute.step2Title">登记型号</h3>
-          <p data-i18n-html="contribute.step2Body">在 <code>Sources/BlueMate/Views/HeadphoneArt.swift</code> 的 <code>Headphone</code> 枚举里加一个 case，并在 <code>match</code> 里补上设备名称关键词。</p>
+          <p data-i18n-html="contribute.step2Body">在 <code>site/artworks/manifest.json</code> 添加条目，填写 <code>id</code>、<code>title</code>、设备名称关键词 <code>keywords</code> 与文件信息；需要随应用内置的素材加 <code>"bundled": true</code>。</p>
         </div>
       </div>
       <div class="step-row">
         <span class="num">03</span>
         <div>
-          <h3 data-i18n="contribute.step3Title">跑测试并提交 PR</h3>
-          <p data-i18n-html="contribute.step3Body"><code>swift test</code> 会校验每款产品的帧数与尺寸。PR 里写清产品型号与素材来源；没有代码也可以直接在 Issue 里上传素材。</p>
+          <h3 data-i18n="contribute.step3Title">同步清单并提交 PR</h3>
+          <p data-i18n-html="contribute.step3Body">运行 <code>python3 scripts/update-artwork-manifests.py</code> 自动回填 SHA-256 与大小并同步内置素材；<code>swift test</code> 会校验清单、摘要与全部序列可解码。</p>
         </div>
       </div>
     </div>

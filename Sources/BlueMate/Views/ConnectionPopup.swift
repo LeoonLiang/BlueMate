@@ -38,6 +38,8 @@ struct BatteryStrip: View {
 
 struct ConnectionView: View {
     let device: BTDevice
+    let product: ArtProduct?
+    let artURL: URL?
     let compact: Bool
     let preview: Bool
     let close: () -> Void
@@ -56,8 +58,9 @@ struct ConnectionView: View {
     }
 
     @ViewBuilder private var artwork: some View {
-        if let product = device.artwork() {
-            HeadphoneArt(product: product, compact: compact, symbol: device.iconName).id(product)
+        if let product, let artURL {
+            HeadphoneArt(product: product, fileURL: artURL, compact: compact, symbol: device.iconName)
+                .id(product.id + "|" + artURL.path)
         } else {
             symbol
         }
@@ -123,7 +126,13 @@ struct ConnectionView: View {
 private final class Presentation: ObservableObject {
     @Published var device: BTDevice
     @Published var closing = false
-    init(_ device: BTDevice) { self.device = device }
+    let product: ArtProduct?
+    let artURL: URL?
+    init(_ device: BTDevice, product: ArtProduct?, artURL: URL?) {
+        self.device = device
+        self.product = product
+        self.artURL = artURL
+    }
 }
 
 private struct AnimatedPopup: View {
@@ -135,7 +144,8 @@ private struct AnimatedPopup: View {
 
     var body: some View {
         let visible = entered && !presentation.closing
-        ConnectionView(device: presentation.device, compact: compact, preview: presentation.device.id.isEmpty, close: close)
+        ConnectionView(device: presentation.device, product: presentation.product, artURL: presentation.artURL,
+                       compact: compact, preview: presentation.device.id.isEmpty, close: close)
             .scaleEffect(visible || reduced ? 1 : compact ? 0.92 : 0.89)
             .offset(x: visible || reduced || !compact ? 0 : 20, y: visible || reduced || compact ? 0 : 28)
             .opacity(visible ? 1 : 0)
@@ -152,14 +162,20 @@ final class ConnectionPopup {
     var appearance: NSAppearance? {
         didSet { panel?.appearance = appearance }
     }
+    private let artwork: ArtworkStore
     private var panel: NSPanel?
     private var queue: [BTDevice] = []
     private var active: Presentation?
     private var timeout: Task<Void, Never>?
 
+    init(artwork: ArtworkStore) {
+        self.artwork = artwork
+    }
+
     func update(_ devices: [BTDevice], added: [String], style: PopupStyle) {
         queue = queue.compactMap { item in devices.first { $0.id == item.id } }
-        queue += devices.filter { added.contains($0.id) }
+        queue.removeAll { added.contains($0.id) }
+        queue += devices.filter { added.contains($0.id) && $0.id != active?.device.id }
         if let active, !active.device.id.isEmpty {
             guard let latest = devices.first(where: { $0.id == active.device.id }) else {
                 dismiss(style)
@@ -170,13 +186,13 @@ final class ConnectionPopup {
         showNext(style)
     }
 
-    func preview(style: PopupStyle, name: String = "AirPods Pro") {
-        let levels = name.contains("AirPods") && !name.contains("Max")
+    func preview(style: PopupStyle, product: ArtProduct) {
+        let levels = product.title.contains("AirPods") && !product.title.contains("Max")
             ? [Battery("左","82"), Battery("右","79"), Battery("盒","65")] : [Battery("", "82")]
-        let sample = BTDevice(address: "", name: name, connected: true, minorType: "Headphones",
+        let sample = BTDevice(address: "", name: product.title, connected: true, minorType: "Headphones",
                               services: ["A2DP"], batteries: levels.compactMap { $0 })
         dismiss(.off)
-        present(sample, style: style)
+        present(sample, product: product, artURL: artwork.fileURL(for: product), style: style)
     }
 
     func clear() {
@@ -203,7 +219,10 @@ final class ConnectionPopup {
     }
 
     private func showNext(_ style: PopupStyle) {
-        if style != .off, active == nil, !queue.isEmpty { present(queue.removeFirst(), style: style) }
+        guard style != .off, active == nil, !queue.isEmpty else { return }
+        let device = queue.removeFirst()
+        let product = artwork.artwork(for: device)
+        present(device, product: product, artURL: product.flatMap { artwork.fileURL(for: $0) }, style: style)
     }
 
     /// 跟随鼠标所在屏幕，避免多显示器时总是弹在主屏。
@@ -212,7 +231,7 @@ final class ConnectionPopup {
         return NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main ?? NSScreen.screens.first
     }
 
-    private func present(_ device: BTDevice, style: PopupStyle) {
+    private func present(_ device: BTDevice, product: ArtProduct?, artURL: URL?, style: PopupStyle) {
         guard style != .off, let screen = Self.targetScreen() else { return }
         let compact = style == .compact
         let popup = NSPanel(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -223,7 +242,7 @@ final class ConnectionPopup {
         popup.level = .statusBar
         popup.hidesOnDeactivate = false
         popup.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient, .ignoresCycle]
-        let presentation = Presentation(device)
+        let presentation = Presentation(device, product: product, artURL: artURL)
         let host = NSHostingView(rootView: AnimatedPopup(presentation: presentation, compact: compact) { [weak self] in
             self?.fadeOut(style)
         })

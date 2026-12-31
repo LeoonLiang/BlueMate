@@ -1,6 +1,6 @@
 # BlueMate · 蓝牙管家
 
-原生 macOS 菜单栏蓝牙管理工具：一键连接与断开设备，设备连上时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。界面零第三方框架依赖（SwiftUI + AppKit），内置 blueutil，安装后即可使用，完全免费开源。
+原生 macOS 菜单栏蓝牙管理工具：一键连接与断开设备，设备连上时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。默认内置 AirPods 系列素材，更多耳机素材从远端清单按需下载。界面零第三方框架依赖（SwiftUI + AppKit），内置 blueutil，安装后即可使用，完全免费开源。
 
 [![Star](https://img.shields.io/github/stars/LeoonLiang/BlueMate?style=for-the-badge&logo=github&label=Star&color=0a0a0a)](https://github.com/LeoonLiang/BlueMate/stargazers)
 [![Release](https://img.shields.io/github/v/release/LeoonLiang/BlueMate?style=for-the-badge&color=0a0a0a)](https://github.com/LeoonLiang/BlueMate/releases/latest)
@@ -18,7 +18,7 @@
 | 浅色 | 深色 |
 | --- | --- |
 | ![设备列表 · 浅色](site/assets/screenshots/devices-light.png) | ![设备列表 · 深色](site/assets/screenshots/devices-dark.png) |
-| ![设置与更新 · 浅色](site/assets/screenshots/settings-light.png) | ![设置与更新 · 深色](site/assets/screenshots/settings-dark.png) |
+| ![设置 · 浅色](site/assets/screenshots/settings-light.png) | ![设置 · 深色](site/assets/screenshots/settings-dark.png) |
 
 ## 下载与安装
 
@@ -36,7 +36,8 @@
 
 - **设备管理**：列出所有已配对设备，按连接状态分组；一键连接 / 断开；音频设备按系统提供的信息显示「音乐和通话」「音乐播放」或「语音通话」；右键复制地址、指定连接弹窗配图
 - **即装即用**：连接、断开与蓝牙开关由随应用内置的 [blueutil](https://github.com/toy/blueutil) 完成，无需另行安装任何命令行工具
-- **连接弹窗**：居中卡片或右上角胶囊（屏幕右上角），显示电量（左耳、右耳、充电盒）与 61 帧开盖动画，持续 4 秒，多台设备依次排队；设置里可按型号「预览」
+- **连接弹窗**：居中卡片或右上角胶囊（屏幕右上角），显示电量（左耳、右耳、充电盒）与 61 帧开盖动画，持续 4 秒，多台设备依次排队；设置里可按已下载的素材「预览」
+- **重复连接提醒**：默认「短时重连不重复」——同一设备 5 分钟内重连只更新列表与电量，不重复弹窗；可切换「总是提醒」；手动点击「连接」始终弹出提醒；点击旁边的问号可展开规则说明
 - **播放提醒**：已连接的音频设备有服务信息但缺少立体声播放协议时，提示「音乐可能无声，试试重新连接」。系统未返回服务信息时只显示设备类型
 - **重启蓝牙**：一键结束卡死的 `bluetoothd`（系统密码弹窗授权），等待系统拉起后自动重连之前的设备，专治「连上耳机没声音」
 - **蓝牙开关**：菜单栏直接开关蓝牙（关闭前确认）；断开键盘、鼠标等输入设备前同样二次确认
@@ -45,12 +46,15 @@
   - 设置页「系统蓝牙菜单栏图标」开关一键隐藏 / 恢复**系统**蓝牙菜单栏图标：`defaults -currentHost write com.apple.controlcenter Bluetooth -int 8`（8 = 仅控制中心，18 = 菜单栏 + 控制中心），实时生效
   - 应用首次启动会在自身偏好里写入 `NSStatusItem Preferred Position BlueMate = 269`（对应系统蓝牙原来的槽位，WiFi 左侧）
 - **外观**：默认跟随系统，可固定浅色或深色；macOS 26 使用 Liquid Glass，旧系统使用原生材质。构建需要 Xcode 26 或更高版本
-- **软件更新**：设置页显示当前版本，一键从 GitHub Releases 检查更新，按芯片自动下载替换并重启
+- **软件更新与素材库**：设置页分别提供「软件更新」与「素材库」两个弹窗入口。软件更新弹窗查看更新内容并下载更新应用；素材库弹窗列出远端素材清单，按需下载、更新或删除耳机配图。默认内置 AirPods、AirPods Pro、AirPods Max 素材，其余素材维护在远端，更新远端清单即可生效，无需发版
+- **关于**：设置页底部显示版本、作者 LeoonLiang 以及 GitHub 仓库与官网链接
 - **弹窗自动收起**：点击菜单栏其他图标（Wi-Fi 等）或屏幕任意位置时，通过全局鼠标事件监听自动关闭面板
 
 ### 外观和连接提醒
 
-连接弹窗默认使用居中卡片，可切换为右上角胶囊或关闭。点击「预览」可以按型号查看带示例电量的动画。设备列表中右键选择「连接弹窗配图」可以为改名的耳机手动指定型号，选择「自动识别」恢复按名称匹配。未匹配的设备使用系统符号。实际连接时只显示系统提供的电量，支持左右耳和充电盒。首次成功扫描只建立设备列表。
+连接弹窗默认使用居中卡片，可切换为右上角胶囊或关闭。点击「预览」可以按已下载的素材查看带示例电量的动画。设备列表中右键选择「连接弹窗配图」可以为改名的耳机手动指定型号（只列出已下载的素材），选择「自动识别」恢复按名称匹配。未匹配或素材已删除的设备使用系统符号。实际连接时只显示系统提供的电量，支持左右耳和充电盒。首次成功扫描只建立设备列表。
+
+「重复连接提醒」默认选「短时重连不重复」：同一设备 5 分钟内再次连接时，只更新设备列表与电量，不重复弹窗；切换到「总是提醒」则每次连上都会弹出；手动点击「连接」始终会弹出提醒。点击设置项旁边的问号可展开这条规则说明。
 
 开启提醒时，应用使用 IOBluetooth 监听连接事件，可能在启动时请求蓝牙权限。菜单面板关闭时每 45 秒补查一次，关闭提醒后停止后台监听和定期补查。面板打开时每 6 秒刷新。若系统未上报事件，提醒可能延迟，短暂连接可能漏报。打开系统「减弱动态效果」后使用静态展示。
 
@@ -60,31 +64,32 @@
 
 本项目为 ad-hoc 签名，每次安装或更新都会改变 cdhash，TCC 授权会失效，下次操作需再点一次允许（或到 系统设置 → 隐私与安全性 → 蓝牙 手动开启）。
 
-## 检查更新
+## 软件更新与素材库
 
-设置页「软件更新」卡片显示当前版本（`CFBundleShortVersionString` / `CFBundleVersion`），点击「检查更新」请求 `https://api.github.com/repos/LeoonLiang/BlueMate/releases/latest`：
+设置页分别提供「软件更新」和「素材库」两个入口，各自打开独立弹窗：
 
-- 按数字比较三段版本号，只有远端更新时才提示「发现新版本」
-- 根据当前芯片选择安装包：Apple Silicon 取 `BlueMate-Apple-Silicon.zip`，Intel 取 `BlueMate-Intel.zip`；缺少对应安装包则拒绝更新
-- 点击「下载并更新」后下载安装包（校验 Release 提供的 SHA-256 摘要），`ditto` 解压并校验 `Info.plist` 版本号与应用标识，再原子替换当前 `.app` 并重启应用；失败会保留旧版本并显示原因
+- **软件更新**（点击「检查更新…」打开）：打开即请求 `https://api.github.com/repos/LeoonLiang/BlueMate/releases/latest`，按数字比较三段版本号，只有远端更新时才提示「发现新版本」，并展示 Release 的更新内容；点击「下载并更新」后按当前芯片选择安装包（Apple Silicon 取 `BlueMate-Apple-Silicon.zip`，Intel 取 `BlueMate-Intel.zip`），下载安装包并按 Release 提供的 SHA-256 摘要校验，`ditto` 解压并校验 `Info.plist` 版本号与应用标识，再原子替换当前 `.app` 并重启应用；失败会保留旧版本并显示原因
+- **素材库**（点击「管理素材…」打开）：列出远端素材清单 `https://leoonliang.github.io/BlueMate/artworks/manifest.json` 中的产品，显示「61 帧动画」或「静态配图」与大小，可按需「下载」「更新」或「删除」。应用默认内置 AirPods、AirPods Pro、AirPods Max 三款 WebP 序列，也可以删除；其余素材（HUAWEI FreeClip、FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2）维护在远端 `site/artworks/`，推送官网后清单即生效，用户打开弹窗即可看到并选择性下载，无需发布新版本
+- 下载的素材保存在 `~/Library/Application Support/BlueMate/Artworks/`，按清单中的 SHA-256 校验；远端清单和下载的文件会缓存，离线时仍可使用已下载素材；删除内置素材后会在偏好中记录，不再展示
 - 命令行自检：`dist/BlueMate.app/Contents/MacOS/BlueMate --check-update` 打印 `update=latest` 或 `update=available … url=…`
 
 ## 欢迎 PR 更多产品动画
 
-目前内置 AirPods、AirPods Pro、AirPods Max、HUAWEI FreeClip 的 61 帧开盖动画，以及 FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 的静态配图。有新耳机的素材，欢迎直接提 PR 或在 Issue 里上传：
+素材清单维护在 [`site/artworks/manifest.json`](site/artworks/manifest.json)，文件与清单同目录。目前包含 AirPods、AirPods Pro、AirPods Max 的 61 帧开盖动画（默认内置），HUAWEI FreeClip 的 61 帧开盖动画，以及 FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 的静态配图。有新耳机的素材，欢迎直接提 PR 或在 Issue 里上传，合并后无需发版即可被用户下载：
 
-1. 准备 61 帧透明背景 PNG，360×360，命名 `00.png` … `60.png`，放入 `Resources/Headphones/<product>/`（两张以内的静态图直接放 `Resources/Headphones/<product>.png`）
-2. 在 [`Sources/BlueMate/Views/HeadphoneArt.swift`](Sources/BlueMate/Views/HeadphoneArt.swift) 的 `Headphone` 枚举里加一个 case，并在 `match` 里补上设备名称关键词；静态图记得在 `animated` 里排除
-3. 运行 `swift test`（会校验每款产品的帧数与尺寸），提交 PR 并写清产品型号与素材来源
+1. 准备素材：61 帧序列排成 8 列、2880×2880 的透明背景 WebP 雪碧图（360×360 一格，按行优先排列，共 61 格）；静态图直接放单张 PNG。文件放入 `site/artworks/`
+2. 在 `site/artworks/manifest.json` 添加条目：`id`、`title`、设备名称关键词 `keywords`（小写字母数字）、`animated`、`file`；动画需填 `columns`、`frameSize`、`frames`；只有需要随应用内置的素材才加 `"bundled": true`
+3. 运行 `python3 scripts/update-artwork-manifests.py`，脚本会自动回填 `size` 与 `sha256`，并把 `bundled` 条目同步到 `Resources/Artworks/`
+4. 运行 `swift test`（校验清单摘要、文件一致性与全部序列可解码），提交 PR 并写清产品型号与素材来源
 
 没有代码也可以：在 [Issues](https://github.com/LeoonLiang/BlueMate/issues/new) 里提供素材，或者到 [官网](https://leoonliang.github.io/BlueMate/) 看看效果。
 
 ## 耳机素材
 
-- [Apple AirPods](https://www.apple.com/airpods/) 的 AirPods、AirPods Pro 和 Max 系列使用官网 AR 模型离线渲染的 61 帧序列，运行时通过 Core Animation 播放。每个系列共用一套外观
-- [华为 FreeClip](https://consumer.huawei.com/cn/headphones/freeclip/) 使用官网充电盒和两张不同角度的耳机图合成 61 帧动画，卡片和胶囊共用。原图保存在 `Artwork/FreeClip`，安装 Pillow 后可在项目根目录运行 `python3 scripts/render-freeclip.py` 重新生成。FreeClip 2 和 FreeBuds Pro 5 使用[华为耳机官网](https://consumer.huawei.com/en/headphones/)产品图
-- [Beats](https://www.beatsbydre.com/headphones) 的 Studio Pro 和 Powerbeats Pro 2 使用去背景的产品图
-- 素材随应用离线加载。厂商素材权利归原权利人，公开分发前请确认授权或替换素材
+- [Apple AirPods](https://www.apple.com/airpods/) 的 AirPods、AirPods Pro 和 Max 系列使用官网 AR 模型离线渲染的 61 帧序列，打包为 WebP 雪碧图随应用内置（共约 1.2 MB）；运行时按格裁切播放
+- [华为 FreeClip](https://consumer.huawei.com/cn/headphones/freeclip/) 使用官网充电盒和两张不同角度的耳机图合成 61 帧动画，同样打包为 WebP 雪碧图托管在 `site/artworks/clip.webp`。原图保存在 `Artwork/FreeClip`，安装 Pillow 后可在项目根目录运行 `python3 scripts/render-freeclip.py` 重新生成帧，再排成雪碧图并运行清单脚本
+- FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 使用厂商产品图，托管在 `site/artworks/` 作为静态配图
+- 素材随应用或远端清单离线/按需加载。厂商素材权利归原权利人，公开分发前请确认授权或替换素材
 
 ## 构建
 
@@ -119,25 +124,30 @@ swift build && .build/debug/BlueMate --selftest
 ```
 Sources/BlueMate/
   BlueMateApp.swift        入口（--selftest / --check-update / --action；启动 NSApplication + AppDelegate）
-  AppDelegate.swift        NSStatusItem + NSPopover 管理、默认排序位置
+  AppDelegate.swift        NSStatusItem + NSPopover 管理、软件更新与素材库弹窗、默认排序位置
   BlueMateIcon.swift       自绘蓝牙符文模板图标
-  Models.swift             BTDevice / ScanResult
+  Models.swift             BTDevice / ScanResult / ConnectionTracker / ReminderMode
   Shell.swift              外部命令执行（临时文件重定向，防 Pipe 阻塞）
   BluetoothService.swift   system_profiler -json 解析、内置 blueutil 调用、快速状态查询、重启 bluetoothd、系统蓝牙图标显隐
-  AppModel.swift           设备列表、主题偏好和操作状态
+  AppModel.swift           设备列表、主题与提醒偏好和操作状态
   ConnectionMonitor.swift  IOBluetooth 连接和断开事件
+  ArtworkStore.swift       远端素材清单、按需下载/更新/删除与型号匹配
   Preferences.swift        登录项与面板外观
   UpdateChecker.swift      GitHubRelease 版本比较、下载、校验、替换与重启
   Dialogs.swift            NSAlert 确认框
   Views/
-    ContentView.swift      主面板和设置（含软件更新卡片）
+    ContentView.swift      主面板和设置（含软件更新入口与关于）
     DeviceListView.swift   设备分组和连接操作
     ConnectionPopup.swift  连接卡片、胶囊和电量显示
-    HeadphoneArt.swift     产品素材、帧序列播放与型号匹配
-site/                      GitHub Pages 产品主页（index.html、assets/）
+    UpdateDialogView.swift 软件更新弹窗（版本、更新内容与下载）
+    ArtworkDialogView.swift 素材库弹窗（远端素材下载、更新与删除）
+    HeadphoneArt.swift     WebP 雪碧图帧加载、缓存与播放
+Resources/Artworks/       内置的 AirPods WebP 序列与内置清单
+site/                      GitHub Pages 产品主页（index.html、assets/、artworks/ 远端素材清单）
 scripts/
   build-app.sh             本地构建 dist/BlueMate.app（编译内置 blueutil）
   release.sh               发版：固化 CHANGELOG、更新 Info.plist、打 tag 推送
+  update-artwork-manifests.py 回填素材摘要并把内置素材同步到 Resources/Artworks
   render-freeclip.py       用 Pillow 重新生成 FreeClip 帧序列
 Vendor/blueutil/           内置的 blueutil 2.14.0 源码与 MIT 许可
 .github/workflows/         release.yml / pages.yml / ci.yml

@@ -13,13 +13,44 @@ final class ConnectionTests: XCTestCase {
         super.tearDown()
     }
 
-    func testOnlyNewConnectionsAndReconnects() {
+    func testTrackerSkipsShortReconnectsAndAlwaysMode() {
+        let start = Date(timeIntervalSince1970: 1_000)
         var tracker = ConnectionTracker()
-        XCTAssertEqual(tracker.update(["A"]), [])
-        XCTAssertEqual(tracker.update(["A","B","C"]), ["B","C"])
-        XCTAssertEqual(tracker.update(["C","B","A"]), [])
-        XCTAssertEqual(tracker.update([]), [])
-        XCTAssertEqual(tracker.update(["A"]), ["A"])
+        XCTAssertEqual(tracker.update(["A"], now: start), [])
+        XCTAssertEqual(tracker.update(["A", "B", "C"], now: start.addingTimeInterval(1)), ["B", "C"])
+        XCTAssertEqual(tracker.update(["C", "B", "A"], now: start.addingTimeInterval(2)), [])
+        XCTAssertEqual(tracker.update([], now: start.addingTimeInterval(3)), [])
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(10)), [])
+        XCTAssertEqual(tracker.update([], now: start.addingTimeInterval(11)), [])
+        XCTAssertEqual(tracker.update(["A"], mode: .always, now: start.addingTimeInterval(12)), ["A"])
+        XCTAssertEqual(tracker.update([], now: start.addingTimeInterval(13)), [])
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(400)), ["A"])
+    }
+
+    func testManualConnectAlwaysRemindsWithinWindow() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var tracker = ConnectionTracker()
+        XCTAssertEqual(tracker.update([], now: start), [])
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(1)), ["A"])
+        XCTAssertEqual(tracker.update([], now: start.addingTimeInterval(2)), [])
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(3)), [])
+        XCTAssertEqual(tracker.update([], now: start.addingTimeInterval(4)), [])
+        tracker.force("A")
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(5)), ["A"])
+        XCTAssertEqual(tracker.update([], now: start.addingTimeInterval(6)), [])
+        tracker.force("A")
+        tracker.cancelForce("A")
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(7)), [])
+    }
+
+    func testLongSessionThenQuickReconnectIsSkipped() {
+        let start = Date(timeIntervalSince1970: 1_000)
+        var tracker = ConnectionTracker()
+        _ = tracker.update([], now: start)
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(1)), ["A"])
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(3_600)), [])
+        XCTAssertEqual(tracker.update([], now: start.addingTimeInterval(3_605)), [])
+        XCTAssertEqual(tracker.update(["A"], now: start.addingTimeInterval(3_615)), [])
     }
 
     func testBatteryAndAirPods() throws {

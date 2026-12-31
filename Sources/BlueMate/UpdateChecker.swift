@@ -51,9 +51,10 @@ struct GitHubRelease: Decodable {
     let assets: [Asset]
     let draft: Bool
     let prerelease: Bool
+    let body: String?
 
     enum CodingKeys: String, CodingKey {
-        case tagName = "tag_name", assets, draft, prerelease
+        case tagName = "tag_name", assets, draft, prerelease, body
     }
 }
 
@@ -323,6 +324,8 @@ final class UpdateController: ObservableObject {
     }
 
     @Published private(set) var state: State = .idle
+    @Published private(set) var releaseNotes: String?
+    @Published private(set) var latestTag: String?
     let currentVersion = GitHubUpdate.currentVersion
     let currentBuild = GitHubUpdate.currentBuild
 
@@ -339,6 +342,8 @@ final class UpdateController: ObservableObject {
         Task {
             do {
                 let release = try await GitHubUpdate.latestRelease()
+                latestTag = release.tagName
+                releaseNotes = release.body
                 if let artifact = try release.download(after: currentVersion, arm: GitHubUpdate.isAppleSilicon) {
                     state = .available(version: release.tagName, url: artifact.url, digest: artifact.digest)
                 } else {

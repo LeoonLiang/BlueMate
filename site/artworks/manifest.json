@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "id": "airpods-pro",
+      "title": "AirPods Pro",
+      "keywords": [
+        "airpodspro"
+      ],
+      "animated": true,
+      "file": "airpods-pro.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "bundled": true,
+      "size": 305300,
+      "sha256": "3b3f27394f3f9583042b2d2c8126d7a52fd125f88333d110e73505709d3d9fa1"
+    },
+    {
+      "id": "airpods-mid",
+      "title": "AirPods",
+      "keywords": [
+        "airpods"
+      ],
+      "animated": true,
+      "file": "airpods-mid.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "bundled": true,
+      "size": 320296,
+      "sha256": "37fb0b73254e973eb082b12273d9cfa92758a599dda622a669a86e08996abcf0"
+    },
+    {
+      "id": "airpods-max-midnight",
+      "title": "AirPods Max",
+      "keywords": [
+        "airpodsmax"
+      ],
+      "animated": true,
+      "file": "airpods-max-midnight.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "bundled": true,
+      "size": 550462,
+      "sha256": "65c24203530e16fa64bb338f5a553acc22d7c37f1381659abfbe79900e299f5d"
+    },
+    {
+      "id": "clip",
+      "title": "HUAWEI FreeClip",
+      "keywords": [
+        "freeclip"
+      ],
+      "animated": true,
+      "file": "clip.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 1001026,
+      "sha256": "95f9eafe9cd1dcd0652fb87dc19d4fbbe9b91491ade1704f11a36f62c5f95fc5"
+    },
+    {
+      "id": "clip2",
+      "title": "HUAWEI FreeClip 2",
+      "keywords": [
+        "freeclip2"
+      ],
+      "animated": false,
+      "file": "clip2.png",
+      "size": 79060,
+      "sha256": "7f031e5d54194cacaedb0f759c76908cde8db433b3c85302b093c0f06089cb62"
+    },
+    {
+      "id": "freebudspro5",
+      "title": "FreeBuds Pro 5",
+      "keywords": [
+        "freebudspro5"
+      ],
+      "animated": false,
+      "file": "freebudspro5.png",
+      "size": 45762,
+      "sha256": "c18d50fa2599ee1df096c17fa9c9746c3cf5e60ef4f150e5f7fc2563e8a12436"
+    },
+    {
+      "id": "studio",
+      "title": "Beats Studio Pro",
+      "keywords": [
+        "beatsstudiopro"
+      ],
+      "animated": false,
+      "file": "studio.png",
+      "size": 105459,
+      "sha256": "5d97fa77aba5585d3efbce6c41387999feed6162d107cda2da3546a2bca8355d"
+    },
+    {
+      "id": "power",
+      "title": "Powerbeats Pro 2",
+      "keywords": [
+        "powerbeatspro2"
+      ],
+      "animated": false,
+      "file": "power.png",
+      "size": 72976,
+      "sha256": "08d9c42949551b5cca33982ca7164e946f367ebc8e102af68bed78a8c598d428"
+    }
+  ]
+}

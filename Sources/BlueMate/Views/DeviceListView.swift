@@ -94,17 +94,17 @@ struct DeviceRow: View {
         .padding(.horizontal, 10).padding(.vertical, 8)
         .help(device.name)
         .contextMenu {
-            if device.isAudioDevice || Headphone.match(device.name) != nil || !device.isHID {
+            if device.isAudioDevice || model.artwork.match(device.name) != nil || !device.isHID {
                 Picker(L10n.tr("连接弹窗配图"), selection: Binding(
-                    get: { device.overrideArt() },
+                    get: { model.artwork.overrideID(for: device) },
                     set: { product in
-                        device.setArtwork(product)
-                        if model.popupStyle != .off, let art = device.artwork() { model.preview?(art.title) }
+                        model.artwork.setOverride(product, for: device)
+                        if model.popupStyle != .off, let art = model.artwork.artwork(for: device) { model.preview?(art) }
                     }
                 )) {
-                    Text(L10n.tr("自动识别")).tag(Headphone?.none)
-                    ForEach(Headphone.allCases, id: \.self) { product in
-                        Text(product.title).tag(Optional(product))
+                    Text(L10n.tr("自动识别")).tag(String?.none)
+                    ForEach(model.artwork.installedProducts) { product in
+                        Text(product.title).tag(String?.some(product.id))
                     }
                 }.pickerStyle(.menu)
             }

@@ -23,7 +23,7 @@ final class PreferencesTests: XCTestCase {
         let anchor = NSWindow(contentRect: NSRect(x: 220, y: 420, width: 32, height: 24), styleMask: .borderless, backing: .buffered, defer: false)
         let host = NSHostingController(rootView: PreferencesView().environmentObject(model).frame(width: 316, height: 312))
         popover.contentViewController = host
-        let popup = ConnectionPopup()
+        let popup = ConnectionPopup(artwork: model.artwork)
         let binding = PanelTheme(model: model, popover: popover, popup: popup)
         defer {
             withExtendedLifetime(binding) {}
@@ -38,7 +38,8 @@ final class PreferencesTests: XCTestCase {
         let view = try XCTUnwrap(anchor.contentView)
         popover.show(relativeTo: view.bounds, of: view, preferredEdge: .minY)
         let existing = NSApp.windows
-        popup.preview(style: .compact)
+        let product = try XCTUnwrap(model.artwork.product(id: "airpods-pro"))
+        popup.preview(style: .compact, product: product)
         let panel = try XCTUnwrap(NSApp.windows.first { !existing.contains($0) && $0 is NSPanel && $0.isVisible })
         for theme in [Theme.dark, .light, .system] {
             model.theme = theme

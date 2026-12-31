@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "products": [
+    {
+      "id": "airpods-pro",
+      "title": "AirPods Pro",
+      "keywords": [
+        "airpodspro"
+      ],
+      "animated": true,
+      "file": "airpods-pro.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 305300,
+      "sha256": "3b3f27394f3f9583042b2d2c8126d7a52fd125f88333d110e73505709d3d9fa1"
+    },
+    {
+      "id": "airpods-mid",
+      "title": "AirPods",
+      "keywords": [
+        "airpods"
+      ],
+      "animated": true,
+      "file": "airpods-mid.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 320296,
+      "sha256": "37fb0b73254e973eb082b12273d9cfa92758a599dda622a669a86e08996abcf0"
+    },
+    {
+      "id": "airpods-max-midnight",
+      "title": "AirPods Max",
+      "keywords": [
+        "airpodsmax"
+      ],
+      "animated": true,
+      "file": "airpods-max-midnight.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 550462,
+      "sha256": "65c24203530e16fa64bb338f5a553acc22d7c37f1381659abfbe79900e299f5d"
+    }
+  ]
+}

@@ -1,11 +1,15 @@
-"""Generate FreeClip transparent frames with Pillow. Run from the repository root."""
+"""Generate FreeClip transparent frames with Pillow. Run from the repository root.
+
+The frames are packed into an 8-column, 2880x2880 WebP spritesheet at
+site/artworks/clip.webp, then registered via scripts/update-artwork-manifests.py.
+"""
 import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
 source = Path('Artwork/FreeClip')
-output = Path('Resources/Headphones/clip')
+output = Path('Artwork/FreeClip/frames')
 output.mkdir(exist_ok=True, parents=True)
 scale = 2
 

@@ -69,6 +69,24 @@ final class UpdateTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: file) }
         XCTAssertEqual(try GitHubUpdate.sha256Hex(of: file), "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824")
     }
+
+    func testReleaseBodyDecodes() throws {
+        let data = try JSONSerialization.data(withJSONObject: [
+            "tag_name": "v1.2.3", "assets": [], "draft": false, "prerelease": false,
+            "body": "### 优化\n- 修复了弹窗问题"
+        ])
+        let decoded = try JSONDecoder().decode(GitHubRelease.self, from: data)
+        XCTAssertEqual(decoded.body, "### 优化\n- 修复了弹窗问题")
+        XCTAssertNil(try release("v1.2.3", []).body)
+    }
+
+    func testReleaseNotesFormatting() {
+        let text = ReleaseNotesFormatter.attributed("### 优化\n- 修复了**弹窗**问题\n- 查看 [链接](https://example.com)")
+        let plain = String(text.characters)
+        XCTAssertTrue(plain.contains("优化"))
+        XCTAssertTrue(plain.contains("• 修复了弹窗问题"))
+        XCTAssertTrue(plain.contains("• 查看 链接"))
+    }
 }
 
 private extension GitHubRelease {
