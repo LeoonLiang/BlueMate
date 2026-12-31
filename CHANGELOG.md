@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 应用图标：蓝色渐变圆角方块 + 白色蓝牙符文（`Resources/AppIcon.icns`），与关于页、确认弹窗图标同源
+- Release 新增拖拽安装 DMG（`BlueMate-Apple-Silicon.dmg` / `BlueMate-Intel.dmg`），打开后把 BlueMate 拖入「应用程序」即可；原有 zip 继续作为应用内更新包
+
+### 优化
+
+- 官网与 README 安装说明改为 DMG 拖拽流程，并补充 macOS 15 及以上首次打开被拦截时「系统设置 → 隐私与安全性 → 仍要打开」的步骤
+
 ## [1.2.0] - 2026-12-31
 
 ### 新增

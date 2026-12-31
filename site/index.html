@@ -49,16 +49,16 @@
       <h1 data-i18n-html="hero.title">菜单栏里的<br>蓝牙管家。</h1>
       <p class="lede" data-i18n="hero.lede">一键连接与断开、电量一目了然。设备连上的一刻，弹出一张开盖动画卡片——这是给 AirPods 的仪式感，也是专治「连上耳机没声音」的小工具。</p>
       <div class="cta">
-        <a class="btn primary" data-dl="arm" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip">
+        <a class="btn primary" data-dl="arm" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.dmg">
           <span class="btn-row"><span class="btn-label" data-i18n="hero.dlArm">下载 Apple 芯片版</span><span class="rec" data-rec="arm" hidden data-i18n="hero.recommended">推荐</span></span>
           <span class="btn-sub" data-i18n="hero.dlArmSub">Apple Silicon · M 系列</span>
         </a>
-        <a class="btn" data-dl="intel" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip">
+        <a class="btn" data-dl="intel" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.dmg">
           <span class="btn-row"><span class="btn-label" data-i18n="hero.dlIntel">下载 Intel 版</span><span class="rec" data-rec="intel" hidden data-i18n="hero.recommended">推荐</span></span>
           <span class="btn-sub" data-i18n="hero.dlIntelSub">x86_64 · 旧款 Mac</span>
         </a>
       </div>
-      <p class="meta"><span data-version>最新版 v1.2.0</span> · <span data-i18n="hero.metaOs">macOS 13 及以上</span> · <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a></p>
+      <p class="meta"><span data-version>最新版 v1.2.1</span> · <span data-i18n="hero.metaOs">macOS 13 及以上</span> · <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a></p>
     </div>
 
     <div class="demo" id="demo">
@@ -152,29 +152,29 @@
     <div class="section-head">
       <p class="eyebrow" data-i18n="download.eyebrow">03 — 下载</p>
       <h2 data-i18n="download.title">选择你的芯片，下载即用。</h2>
-      <p class="section-lede"><span data-version>最新版 v1.2.0</span> · <span data-i18n="download.lede">macOS 13 及以上 · 两个安装包均为原生架构，完全免费开源。</span></p>
+      <p class="section-lede"><span data-version>最新版 v1.2.1</span> · <span data-i18n="download.lede">macOS 13 及以上 · 两个安装包均为原生架构，完全免费开源。</span></p>
     </div>
     <div class="dl-grid">
-      <a class="dl-card" data-dl="arm" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip">
+      <a class="dl-card" data-dl="arm" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.dmg">
         <span class="dl-chip">Apple Silicon</span>
-        <strong>BlueMate-Apple-Silicon.zip</strong>
+        <strong>BlueMate-Apple-Silicon.dmg</strong>
         <span class="dl-note" data-i18n="dl.armNote">适用于 M1 / M2 / M3 / M4 系列 Mac</span>
       </a>
-      <a class="dl-card" data-dl="intel" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip">
+      <a class="dl-card" data-dl="intel" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.dmg">
         <span class="dl-chip">Intel</span>
-        <strong>BlueMate-Intel.zip</strong>
+        <strong>BlueMate-Intel.dmg</strong>
         <span class="dl-note" data-i18n="dl.intelNote">适用于 x86_64 架构的旧款 Mac</span>
       </a>
     </div>
     <div class="install">
       <h3 data-i18n="install.title">安装说明</h3>
       <ol>
-        <li><span class="step-num">1</span><p data-i18n-html="install.step1">解压 zip，将 <code>BlueMate.app</code> 拖入「应用程序」文件夹。</p></li>
-        <li><span class="step-num">2</span><p data-i18n-html="install.step2">首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>。</p></li>
+        <li><span class="step-num">1</span><p data-i18n-html="install.step1">打开下载好的 DMG，把 <code>BlueMate.app</code> 拖入「应用程序」文件夹。</p></li>
+        <li><span class="step-num">2</span><p data-i18n-html="install.step2">首次打开若提示「无法验证开发者」：点「完成」，打开 <code>系统设置 → 隐私与安全性</code>，在底部「安全性」处点「仍要打开」，输入密码后再点「仍要打开」。macOS 13/14 也可以右键点按 BlueMate 选择「打开」。</p></li>
         <li><span class="step-num">3</span><p data-i18n-html="install.step3">无需安装额外工具：应用已内置 blueutil，安装后即可连接、断开与开关蓝牙。</p></li>
-        <li><span class="step-num">4</span><p data-i18n="install.step4">在设置里打开「登录时自动启动」。之后的版本在「软件更新」弹窗检查并安装，耳机素材在「素材库」弹窗按需下载。</p></li>
+        <li><span class="step-num">4</span><p data-i18n="install.step4">在设置里打开「登录时自动启动」。之后的版本在「软件更新」弹窗一键更新，无需重新下载 DMG；耳机素材在「素材库」弹窗按需下载。</p></li>
       </ol>
-      <p class="install-note" data-i18n-html="install.note">应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可。也可以前往 <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a> 手动下载任意版本。</p>
+      <p class="install-note" data-i18n-html="install.note">应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可；也可以在终端执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code> 跳过首次打开拦截。也可以前往 <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a> 手动下载任意版本。</p>
     </div>
   </section>
 

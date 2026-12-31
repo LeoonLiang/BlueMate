@@ -45,6 +45,23 @@ enum BlueMateMain {
             dispatchMain()
         }
 
+        if let index = CommandLine.arguments.firstIndex(of: "--render-icon"),
+           index + 1 < CommandLine.arguments.count {
+            let path = CommandLine.arguments[index + 1]
+            guard let data = BlueMateIcon.appIconPNGData(size: 1024) else {
+                print("FAIL --render-icon: unable to render")
+                exit(1)
+            }
+            do {
+                try data.write(to: URL(fileURLWithPath: path))
+                print("icon=\(path)")
+                exit(0)
+            } catch {
+                print("FAIL --render-icon: \(error.localizedDescription)")
+                exit(1)
+            }
+        }
+
         if let index = CommandLine.arguments.firstIndex(of: "--action"), index + 2 < CommandLine.arguments.count {
             let action = CommandLine.arguments[index + 1]
             let address = CommandLine.arguments[index + 2].uppercased()

@@ -10,6 +10,8 @@
 	<string>BlueMate</string>
 	<key>CFBundleIdentifier</key>
 	<string>local.leoon.BlueMate</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundleName</key>
 	<string>BlueMate</string>
 	<key>CFBundlePackageType</key>

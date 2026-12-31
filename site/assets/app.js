@@ -4,7 +4,7 @@
   /* ---------- language ---------- */
 
   const LANG_KEY = "bluemate-lang";
-  const FALLBACK_VERSION = "v1.2.0";
+  const FALLBACK_VERSION = "v1.2.1";
 
   const I18N = {
     zh: {
@@ -82,11 +82,11 @@
       "dl.armNote": "适用于 M1 / M2 / M3 / M4 系列 Mac",
       "dl.intelNote": "适用于 x86_64 架构的旧款 Mac",
       "install.title": "安装说明",
-      "install.step1": "解压 zip，将 <code>BlueMate.app</code> 拖入「应用程序」文件夹。",
-      "install.step2": "首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>。",
+      "install.step1": "打开下载好的 DMG，把 <code>BlueMate.app</code> 拖入「应用程序」文件夹。",
+      "install.step2": "首次打开若提示「无法验证开发者」：点「完成」，打开 <code>系统设置 → 隐私与安全性</code>，在底部「安全性」处点「仍要打开」，输入密码后再点「仍要打开」。macOS 13/14 也可以右键点按 BlueMate 选择「打开」。",
       "install.step3": "无需安装额外工具：应用已内置 blueutil，安装后即可连接、断开与开关蓝牙。",
-      "install.step4": "在设置里打开「登录时自动启动」。之后的版本在「软件更新」弹窗检查并安装，耳机素材在「素材库」弹窗按需下载。",
-      "install.note": "应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可。也可以前往 <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a> 手动下载任意版本。",
+      "install.step4": "在设置里打开「登录时自动启动」。之后的版本在「软件更新」弹窗一键更新，无需重新下载 DMG；耳机素材在「素材库」弹窗按需下载。",
+      "install.note": "应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可；也可以在终端执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code> 跳过首次打开拦截。也可以前往 <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a> 手动下载任意版本。",
 
       "contribute.eyebrow": "04 — 一起玩",
       "contribute.title": "欢迎 PR 更多产品动画。",
@@ -183,11 +183,11 @@
       "dl.armNote": "For M1 / M2 / M3 / M4 Macs",
       "dl.intelNote": "For older x86_64 Macs",
       "install.title": "Installation",
-      "install.step1": "Unzip the archive and drag <code>BlueMate.app</code> into the Applications folder.",
-      "install.step2": "If macOS says the developer cannot be verified on first launch: right-click BlueMate and choose Open, or run <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>.",
+      "install.step1": "Open the downloaded DMG and drag <code>BlueMate.app</code> into the Applications folder.",
+      "install.step2": "If macOS says the developer cannot be verified on first launch: click Done, open <code>System Settings → Privacy &amp; Security</code>, click Open Anyway under Security at the bottom, and authenticate. On macOS 13 and 14 you can also right-click BlueMate and choose Open.",
       "install.step3": "No extra tools needed: blueutil is bundled with the app, so connecting, disconnecting and toggling Bluetooth work right after install.",
-      "install.step4": "Turn on “Launch at Login” in Settings. Future versions are checked and installed from the Software Update window, and headphone artwork is downloaded on demand from Artwork Library.",
-      "install.note": "The app is ad-hoc signed, so macOS may ask for Bluetooth permission again after each update — just click Allow. You can also download any version manually from <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a>.",
+      "install.step4": "Turn on “Launch at Login” in Settings. Future versions update in one click from the Software Update window — no need to download the DMG again; headphone artwork is downloaded on demand from Artwork Library.",
+      "install.note": "The app is ad-hoc signed, so macOS may ask for Bluetooth permission again after each update — just click Allow. You can also run <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code> in Terminal to skip the first-launch block. You can also download any version manually from <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a>.",
 
       "contribute.eyebrow": "04 — Join In",
       "contribute.title": "PRs for more product animations welcome.",
@@ -283,7 +283,7 @@
 
   const REPO = "LeoonLiang/BlueMate";
   const API = `https://api.github.com/repos/${REPO}`;
-  const ASSETS = { arm: "BlueMate-Apple-Silicon.zip", intel: "BlueMate-Intel.zip" };
+  const ASSETS = { arm: "BlueMate-Apple-Silicon.dmg", intel: "BlueMate-Intel.dmg" };
 
   async function getJSON(url) {
     const res = await fetch(url, { headers: { Accept: "application/vnd.github+json" } });

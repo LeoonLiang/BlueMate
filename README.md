@@ -7,7 +7,7 @@
 [![License](https://img.shields.io/github/license/LeoonLiang/BlueMate?style=for-the-badge&color=0a0a0a)](LICENSE)
 [![Platform](https://img.shields.io/badge/macOS-13%2B-0a0a0a?style=for-the-badge&logo=apple&logoColor=white)](https://leoonliang.github.io/BlueMate/)
 
-**[官网与在线动画演示](https://leoonliang.github.io/BlueMate/)** · [下载 Apple 芯片版](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip) · [下载 Intel 版](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip) · [更新日志](CHANGELOG.md) · [欢迎 PR 产品动画](#欢迎-pr-更多产品动画)
+**[官网与在线动画演示](https://leoonliang.github.io/BlueMate/)** · [下载 Apple 芯片版](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.dmg) · [下载 Intel 版](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.dmg) · [更新日志](CHANGELOG.md) · [欢迎 PR 产品动画](#欢迎-pr-更多产品动画)
 
 [![在 GitHub 点个 Star](https://img.shields.io/badge/GitHub-Star%20BlueMate-0a0a0a?style=for-the-badge&logo=github)](https://github.com/LeoonLiang/BlueMate/stargazers)
 
@@ -24,13 +24,13 @@
 
 | 芯片 | 安装包 | 适用机型 |
 | --- | --- | --- |
-| Apple Silicon | [BlueMate-Apple-Silicon.zip](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip) | M1 / M2 / M3 / M4 系列 Mac |
-| Intel | [BlueMate-Intel.zip](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip) | x86_64 架构的旧款 Mac |
+| Apple Silicon | [BlueMate-Apple-Silicon.dmg](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.dmg) | M1 / M2 / M3 / M4 系列 Mac |
+| Intel | [BlueMate-Intel.dmg](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.dmg) | x86_64 架构的旧款 Mac |
 
-1. 解压 zip，将 `BlueMate.app` 拖入「应用程序」文件夹。
-2. 首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 `xattr -dr com.apple.quarantine /Applications/BlueMate.app`。
+1. 打开下载好的 DMG，将 `BlueMate.app` 拖入「应用程序」文件夹。
+2. 首次打开若提示「未验证开发者」或「Apple 无法检查是否包含恶意软件」：点「完成」，打开 **系统设置 → 隐私与安全性**，在底部「安全性」处点「仍要打开」，输入密码后再确认一次。macOS 13 / 14 也可以右键点按 BlueMate 选择「打开」；或在终端执行 `xattr -dr com.apple.quarantine /Applications/BlueMate.app`。
 3. 在 BlueMate 设置里打开「登录时自动启动」。若 macOS 要求批准，点击「前往系统设置…」并允许 BlueMate。
-4. 之后的版本在「设置 → 软件更新」一键检查并自动安装。
+4. 之后的版本在「设置 → 软件更新」一键检查并自动安装（应用内更新直接原地替换应用，无需重新下载 DMG）。Release 中同时附带 zip 包供应用内更新与手动下载使用。
 
 ## 功能
 
@@ -94,9 +94,12 @@
 ## 构建
 
 ```sh
-./scripts/build-app.sh          # 输出 dist/BlueMate.app（ad-hoc 签名）
+./scripts/build-app.sh          # 输出 dist/BlueMate.app（ad-hoc 签名，内置 AppIcon.icns）
+./scripts/build-dmg.sh          # 输出 dist/BlueMate.dmg（内含 Applications 替身，拖拽安装）
 open dist/BlueMate.app          # 启动，菜单栏出现蓝牙符文图标
 ```
+
+修改图标后运行 `./scripts/render-app-icon.sh` 从 `BlueMateIcon.appIconPNGData` 重新生成 `Resources/AppIcon.icns`。
 
 自检（不开界面，打印解析出的设备和连接状态）：
 
@@ -111,7 +114,7 @@ swift build && .build/debug/BlueMate --selftest
 
 1. 把本次改动写进 `CHANGELOG.md` 的 `[Unreleased]` 段落并提交
 2. 运行 `./scripts/release.sh 1.1.0`：脚本会把 `[Unreleased]` 固化为 `## [1.1.0] - 日期`、同步 `Info.plist` 版本号并递增构建号、提交 `release: v1.1.0` 并推送 tag
-3. 推送 `v*` 标签触发 [`.github/workflows/release.yml`](.github/workflows/release.yml)：在 `macos-26`（arm64）与 `macos-26-intel`（x86_64）上分别构建，校验 `lipo -archs`，打包为 `BlueMate-Apple-Silicon.zip` 与 `BlueMate-Intel.zip`，并把 `CHANGELOG.md` 中该版本的段落作为 Release 说明发布
+3. 推送 `v*` 标签触发 [`.github/workflows/release.yml`](.github/workflows/release.yml)：在 `macos-26`（arm64）与 `macos-26-intel`（x86_64）上分别构建，校验 `lipo -archs`，打包为 `BlueMate-Apple-Silicon.zip` / `BlueMate-Intel.zip`（应用内更新用）与 `BlueMate-Apple-Silicon.dmg` / `BlueMate-Intel.dmg`（官网首次安装用），并把 `CHANGELOG.md` 中该版本的段落作为 Release 说明发布
 4. 推送 `main` 触发 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 部署 `site/` 到 GitHub Pages；推送与 PR 触发 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 运行 `swift test`
 
 ## 依赖
@@ -123,9 +126,9 @@ swift build && .build/debug/BlueMate --selftest
 
 ```
 Sources/BlueMate/
-  BlueMateApp.swift        入口（--selftest / --check-update / --action；启动 NSApplication + AppDelegate）
+  BlueMateApp.swift        入口（--selftest / --check-update / --render-icon / --action；启动 NSApplication + AppDelegate）
   AppDelegate.swift        NSStatusItem + NSPopover 管理、软件更新与素材库弹窗、默认排序位置
-  BlueMateIcon.swift       自绘蓝牙符文模板图标
+  BlueMateIcon.swift       自绘蓝牙符文菜单栏模板图标与应用图标（Resources/AppIcon.icns 与其同源）
   Models.swift             BTDevice / ScanResult / ConnectionTracker / ReminderMode
   Shell.swift              外部命令执行（临时文件重定向，防 Pipe 阻塞）
   BluetoothService.swift   system_profiler -json 解析、内置 blueutil 调用、快速状态查询、重启 bluetoothd、系统蓝牙图标显隐
@@ -143,9 +146,12 @@ Sources/BlueMate/
     ArtworkDialogView.swift 素材库弹窗（远端素材下载、更新与删除）
     HeadphoneArt.swift     WebP 雪碧图帧加载、缓存与播放
 Resources/Artworks/       内置的 AirPods WebP 序列与内置清单
+Resources/AppIcon.icns    应用图标（由 scripts/render-app-icon.sh 生成）
 site/                      GitHub Pages 产品主页（index.html、assets/、artworks/ 远端素材清单）
 scripts/
   build-app.sh             本地构建 dist/BlueMate.app（编译内置 blueutil）
+  build-dmg.sh             把 dist/BlueMate.app 打成拖拽安装 DMG
+  render-app-icon.sh       从 BlueMate --render-icon 生成 Resources/AppIcon.icns
   release.sh               发版：固化 CHANGELOG、更新 Info.plist、打 tag 推送
   update-artwork-manifests.py 回填素材摘要并把内置素材同步到 Resources/Artworks
   render-freeclip.py       用 Pillow 重新生成 FreeClip 帧序列

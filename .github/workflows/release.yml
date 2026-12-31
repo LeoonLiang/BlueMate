@@ -19,10 +19,12 @@ jobs:
         include:
           - arch: arm64
             runner: macos-26
-            asset: BlueMate-Apple-Silicon.zip
+            zip: BlueMate-Apple-Silicon.zip
+            dmg: BlueMate-Apple-Silicon.dmg
           - arch: x86_64
             runner: macos-26-intel
-            asset: BlueMate-Intel.zip
+            zip: BlueMate-Intel.zip
+            dmg: BlueMate-Intel.dmg
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v7
@@ -41,12 +43,16 @@ jobs:
           BIN=dist/BlueMate.app/Contents/MacOS/BlueMate
           lipo -archs "$BIN"
           lipo -archs "$BIN" | grep -qw "${{ matrix.arch }}"
-      - name: Package
-        run: ditto -c -k --keepParent dist/BlueMate.app "${{ matrix.asset }}"
+      - name: Package zip (in-app updates)
+        run: ditto -c -k --keepParent dist/BlueMate.app "${{ matrix.zip }}"
+      - name: Package DMG (first-time install)
+        run: ./scripts/build-dmg.sh "${{ matrix.dmg }}"
       - uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.asset }}
-          path: ${{ matrix.asset }}
+          name: packages-${{ matrix.arch }}
+          path: |
+            ${{ matrix.zip }}
+            ${{ matrix.dmg }}
           if-no-files-found: error
 
   publish:
@@ -73,10 +79,11 @@ jobs:
 
           ## 下载
 
-          - Apple Silicon（M 系列）：[BlueMate-Apple-Silicon.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/BlueMate-Apple-Silicon.zip)
-          - Intel（x86_64）：[BlueMate-Intel.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/BlueMate-Intel.zip)
+          - Apple Silicon（M 系列）：[BlueMate-Apple-Silicon.dmg](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/BlueMate-Apple-Silicon.dmg)
+          - Intel（x86_64）：[BlueMate-Intel.dmg](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/BlueMate-Intel.dmg)
 
-          官网与安装说明：https://leoonliang.github.io/BlueMate/
+          首次安装：打开 DMG，把 BlueMate 拖入「应用程序」。若提示无法验证开发者，点「完成」后打开「系统设置 → 隐私与安全性」，在底部「安全性」处点「仍要打开」。
+          之后的版本在应用内「软件更新」一键更新，无需重新下载安装包。官网与安装说明：https://leoonliang.github.io/BlueMate/
           EOF
       - name: Publish GitHub Release
         env:
@@ -84,10 +91,10 @@ jobs:
         run: |
           ls -lh artifacts
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" artifacts/*.zip --clobber
+            gh release upload "$GITHUB_REF_NAME" artifacts/*.zip artifacts/*.dmg --clobber
             gh release edit "$GITHUB_REF_NAME" --title "BlueMate $GITHUB_REF_NAME" --notes-file notes.md --latest
           else
-            gh release create "$GITHUB_REF_NAME" artifacts/*.zip \
+            gh release create "$GITHUB_REF_NAME" artifacts/*.zip artifacts/*.dmg \
               --title "BlueMate $GITHUB_REF_NAME" \
               --notes-file notes.md \
               --verify-tag \

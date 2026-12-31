@@ -13,35 +13,79 @@ enum BlueMateIcon {
         return image
     }
 
-    /// 带蓝牙符文的彩色圆形图标，供系统确认弹窗等需要应用图标的位置使用
+    /// 蓝色圆角方块 + 白色蓝牙符文，与 Resources/AppIcon.icns 同源，供关于页与系统确认弹窗使用
     static func appIcon(size: CGFloat = 128) -> NSImage {
-        let canvas = NSSize(width: size, height: size)
-        return NSImage(size: canvas, flipped: false) { _ in
+        NSImage(size: NSSize(width: size, height: size), flipped: false) { _ in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            let inset = size * 0.055
-            let circle = CGRect(x: inset, y: inset, width: size - inset * 2, height: size - inset * 2)
-            ctx.saveGState()
-            ctx.addEllipse(in: circle)
-            ctx.clip()
-            let accent = NSColor.controlAccentColor
-            let darker = accent.blended(withFraction: 0.25, of: .black) ?? accent
-            let colors = [accent.cgColor, darker.cgColor] as CFArray
-            if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) {
-                ctx.drawLinearGradient(gradient,
-                                       start: CGPoint(x: size / 2, y: size),
-                                       end: CGPoint(x: size / 2, y: 0),
-                                       options: [])
-            }
-            ctx.restoreGState()
-            drawRune(in: ctx, center: CGPoint(x: size / 2, y: size / 2), scale: size / 18 * 0.72, color: NSColor.white.cgColor)
+            drawAppIcon(in: ctx, size: size)
             return true
         }
     }
 
-    private static func drawRune(in ctx: CGContext, center: CGPoint, scale: CGFloat, color: CGColor) {
+    /// 渲染 PNG，供 scripts/render-app-icon.sh 打包 AppIcon.icns
+    static func appIconPNGData(size: Int = 1024) -> Data? {
+        guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: size, pixelsHigh: size,
+                                         bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                         colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
+              let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        drawAppIcon(in: context.cgContext, size: CGFloat(size))
+        return rep.representation(using: .png, properties: [:])
+    }
+
+    private static func drawAppIcon(in ctx: CGContext, size: CGFloat) {
+        let unit = size / 1024
+        let body = CGRect(x: 100 * unit, y: 100 * unit, width: 824 * unit, height: 824 * unit)
+        let radius = 186 * unit
+        let bodyPath = CGPath(roundedRect: body, cornerWidth: radius, cornerHeight: radius, transform: nil)
+
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -18 * unit), blur: 32 * unit,
+                      color: NSColor.black.withAlphaComponent(0.28).cgColor)
+        ctx.addPath(bodyPath)
+        ctx.setFillColor(NSColor(srgbRed: 0.07, green: 0.42, blue: 0.94, alpha: 1).cgColor)
+        ctx.fillPath()
+        ctx.restoreGState()
+
+        ctx.saveGState()
+        ctx.addPath(bodyPath)
+        ctx.clip()
+        let space = CGColorSpaceCreateDeviceRGB()
+        if let gradient = CGGradient(colorsSpace: space, colors: [
+            NSColor(srgbRed: 0.30, green: 0.66, blue: 1.00, alpha: 1).cgColor,
+            NSColor(srgbRed: 0.05, green: 0.37, blue: 0.90, alpha: 1).cgColor,
+            NSColor(srgbRed: 0.02, green: 0.26, blue: 0.78, alpha: 1).cgColor
+        ] as CFArray, locations: [0, 0.55, 1]) {
+            ctx.drawLinearGradient(gradient,
+                                   start: CGPoint(x: body.midX, y: body.maxY),
+                                   end: CGPoint(x: body.midX, y: body.minY),
+                                   options: [])
+        }
+        let glowCenter = CGPoint(x: body.midX, y: body.maxY - 60 * unit)
+        if let glow = CGGradient(colorsSpace: space, colors: [
+            NSColor.white.withAlphaComponent(0.24).cgColor,
+            NSColor.white.withAlphaComponent(0).cgColor
+        ] as CFArray, locations: [0, 1]) {
+            ctx.drawRadialGradient(glow, startCenter: glowCenter, startRadius: 0,
+                                   endCenter: glowCenter, endRadius: body.width * 0.72, options: [])
+        }
+        ctx.addPath(bodyPath)
+        ctx.setLineWidth(6 * unit)
+        ctx.setStrokeColor(NSColor.white.withAlphaComponent(0.22).cgColor)
+        ctx.strokePath()
+        ctx.restoreGState()
+
+        let runeScale = body.height * 0.54 / 13
+        ctx.saveGState()
+        ctx.setShadow(offset: CGSize(width: 0, height: -8 * unit), blur: 16 * unit,
+                      color: NSColor.black.withAlphaComponent(0.22).cgColor)
+        drawRune(in: ctx, center: CGPoint(x: body.midX, y: body.midY), scale: runeScale,
+                 color: NSColor.white.cgColor, lineWidth: 1.62)
+        ctx.restoreGState()
+    }
+
+    private static func drawRune(in ctx: CGContext, center: CGPoint, scale: CGFloat, color: CGColor, lineWidth: CGFloat = 1.5) {
         let h: CGFloat = 13.0
         let w: CGFloat = 3.5
-        let lineWidth: CGFloat = 1.5
         let arm = h * 0.23
 
         ctx.saveGState()
