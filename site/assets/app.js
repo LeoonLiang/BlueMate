@@ -4,7 +4,7 @@
   /* ---------- language ---------- */
 
   const LANG_KEY = "bluemate-lang";
-  const FALLBACK_VERSION = "v1.1.0";
+  const FALLBACK_VERSION = "v1.2.0";
 
   const I18N = {
     zh: {
