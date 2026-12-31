@@ -127,6 +127,35 @@
   let inView = true;
   let currentFrame = -1;
   let applyToken = 0;
+  const loaded = new Set();
+  let prefetched = false;
+
+  const loadingEl = document.createElement("div");
+  loadingEl.className = "stage-loading";
+  loadingEl.setAttribute("role", "status");
+  loadingEl.setAttribute("aria-live", "polite");
+  loadingEl.innerHTML = '<span class="loader" aria-hidden="true"></span><span class="loading-text"></span>';
+  const loadingText = loadingEl.querySelector(".loading-text");
+  let loadingShown = false;
+
+  function showLoading(text) {
+    loadingText.textContent = text;
+    if (!loadingShown) {
+      stopLoop();
+      stageFrame.replaceChildren(loadingEl);
+      loadingShown = true;
+    }
+    popup = null;
+    canvas = null;
+    ctx = null;
+    sprite = null;
+  }
+
+  function hideLoading() {
+    if (!loadingShown) return;
+    loadingEl.remove();
+    loadingShown = false;
+  }
 
   PRODUCT_ORDER.forEach((id) => {
     const b = document.createElement("button");
@@ -241,23 +270,53 @@
     stage.dataset.style = state.style;
     stage.dataset.theme = state.theme;
     const token = ++applyToken;
-    let img;
-    try {
-      img = await loadSprite(state.product);
-    } catch (e) {
-      return;
+    const product = PRODUCTS[state.product];
+
+    let img = null;
+    if (loaded.has(state.product)) {
+      try { img = await loadSprite(state.product); } catch (e) { img = null; }
+    }
+    if (!img) {
+      // 切换产品期间先停掉旧动画并显示加载状态，避免旧序列继续播放
+      showLoading(`正在加载 ${product.title} 动画…`);
+      try {
+        img = await loadSprite(state.product);
+      } catch (e) {
+        if (token === applyToken) {
+          sprites.delete(state.product);
+          loadingEl.classList.add("is-error");
+          loadingText.textContent = "动画加载失败，点「重播」重试";
+        }
+        return;
+      }
     }
     if (token !== applyToken) return;
 
+    loadingEl.classList.remove("is-error");
+    hideLoading();
     const next = buildPopup();
-    if (popup) popup.replaceWith(next);
-    else stageFrame.appendChild(next);
+    stageFrame.replaceChildren(next);
     popup = next;
     canvas = popup.querySelector("canvas");
     ctx = canvas.getContext("2d");
     sprite = img;
+    loaded.add(state.product);
     currentFrame = -1;
     restart();
+    prefetchOthers();
+  }
+
+  function prefetchOthers() {
+    if (prefetched) return;
+    prefetched = true;
+    const run = () => {
+      PRODUCT_ORDER.forEach((id) => {
+        if (id === state.product || sprites.has(id)) return;
+        loadSprite(id).then(() => loaded.add(id)).catch(() => { sprites.delete(id); });
+      });
+    };
+    if ("requestIdleCallback" in window) window.requestIdleCallback(run, { timeout: 2500 });
+    else setTimeout(run, 900);
   }
 
   function bindSeg(seg, key) {
@@ -274,7 +333,8 @@
   bindSeg(themesSeg, "theme");
 
   replayBtn.addEventListener("click", () => {
-    if (sprite) restart();
+    if (sprite && popup) restart();
+    else applyState();
   });
 
   if ("IntersectionObserver" in window) {

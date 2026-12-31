@@ -15,6 +15,9 @@ final class LayoutTests: XCTestCase {
         let panel = try XCTUnwrap(NSApp.windows.first { !existing.contains($0) && $0 is NSPanel && $0.isVisible })
         XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
         XCTAssertEqual(panel.frame.size, CGSize(width: 342, height: 78))
+        let visible = try XCTUnwrap(NSScreen.main).visibleFrame
+        XCTAssertEqual(panel.frame.maxX, visible.maxX - 16, accuracy: 1.5)
+        XCTAssertEqual(panel.frame.maxY, visible.maxY - 16, accuracy: 1.5)
         let host = panel.contentView
         var charged = first
         charged.batteries = [try XCTUnwrap(Battery("", "84%"))]

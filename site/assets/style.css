@@ -231,7 +231,29 @@ h1 {
 }
 .stage[data-theme="dark"] { background: #101012; border-color: #1d1d20; }
 
-.stage-frame { display: grid; place-items: center; min-height: 360px; }
+.stage-frame { display: grid; place-items: center; min-height: 360px; width: 100%; }
+.stage[data-style="compact"] .popup { align-self: start; justify-self: end; }
+
+.stage-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+.stage[data-theme="dark"] .stage-loading { color: #a1a1a6; }
+.loader {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid currentColor;
+  border-right-color: transparent;
+  animation: loader-spin .8s linear infinite;
+}
+.stage-loading.is-error .loader { display: none; }
+@keyframes loader-spin { to { transform: rotate(360deg); } }
 
 .stage-hint {
   position: absolute;
@@ -363,8 +385,8 @@ h1 {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 @keyframes popup-in-compact {
-  from { opacity: 0; transform: scale(.92) translateY(-14px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
+  from { opacity: 0; transform: scale(.94) translateX(20px); }
+  to { opacity: 1; transform: scale(1) translateX(0); }
 }
 .popup.is-entering { animation: popup-in-card .52s cubic-bezier(.18, .9, .32, 1.06) both; }
 .popup-compact.is-entering { animation-name: popup-in-compact; }
@@ -585,5 +607,6 @@ footer { padding: 32px 28px 44px; border-top: 1px solid var(--hair); }
   html { scroll-behavior: auto; }
   .popup.is-entering { animation: none; }
   .popup.is-leaving { transition: none; }
+  .loader { animation: none; }
   .stage, .btn, .star-btn, .dl-card { transition: none; }
 }

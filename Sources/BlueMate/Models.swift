@@ -108,5 +108,5 @@ enum Theme: String, CaseIterable {
 }
 
 enum PopupStyle: String, CaseIterable {
-    case card = "居中卡片", compact = "顶部胶囊", off = "关闭"
+    case card = "居中卡片", compact = "右上角胶囊", off = "关闭"
 }

@@ -132,7 +132,7 @@ private struct AnimatedPopup: View {
         let visible = entered && !presentation.closing
         ConnectionView(device: presentation.device, compact: compact, preview: presentation.device.id.isEmpty, close: close)
             .scaleEffect(visible || reduced ? 1 : compact ? 0.92 : 0.89)
-            .offset(y: visible || reduced ? 0 : compact ? -14 : 28)
+            .offset(x: visible || reduced || !compact ? 0 : 20, y: visible || reduced || compact ? 0 : 28)
             .opacity(visible ? 1 : 0)
             .animation(reduced ? .easeOut(duration: 0.13) : .spring(response: 0.48, dampingFraction: 0.86), value: entered)
             .animation(.easeIn(duration: 0.2), value: presentation.closing)
@@ -217,7 +217,7 @@ final class ConnectionPopup {
         let size = host.fittingSize
         let frame = screen.visibleFrame
         popup.contentView = host
-        popup.setFrame(NSRect(x: frame.midX - size.width / 2,
+        popup.setFrame(NSRect(x: compact ? frame.maxX - size.width - 16 : frame.midX - size.width / 2,
                               y: compact ? frame.maxY - size.height - 16 : frame.midY - size.height / 2,
                               width: size.width, height: size.height), display: true)
         popup.orderFrontRegardless()

@@ -74,10 +74,7 @@ struct ContentView: View {
             Image(nsImage: BlueMateIcon.make()).resizable().frame(width: 21, height: 21)
                 .foregroundStyle(.white).frame(width: 32, height: 32)
                 .background(model.powered ? Color.accentColor.gradient : Color.gray.gradient, in: Circle())
-            VStack(alignment: .leading, spacing: 2) {
-                Text("蓝牙").font(.system(size: 14, weight: .semibold))
-                Text(status).font(.subheadline).foregroundStyle(.secondary)
-            }
+            Text(status).font(.system(size: 13, weight: .medium)).foregroundStyle(.secondary)
             Spacer()
             Button { showingSettings = true } label: {
                 Image(systemName: "gearshape").font(.system(size: 14)).frame(width: 26, height: 26)
