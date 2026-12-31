@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+### 新增
+
+- 素材库新增 61 帧动画：HUAWEI FreeClip 2（由静态配图升级为动画）、Galaxy Buds3、Galaxy Buds3 Pro、vivo TWS 5 Pro、HONOR Clip Pro、Xiaomi Buds 4 Pro、OPPO Enco X2，均按需下载，无需发版
+
 ## [1.2.1] - 2026-12-31
 
 ### 新增

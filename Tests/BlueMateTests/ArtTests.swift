@@ -113,7 +113,7 @@ final class ArtTests: XCTestCase {
                                          to: directory.appendingPathComponent("clip.webp"))
 
         let store = ArtworkStore(localDirectory: directory, defaults: defaults)
-        XCTAssertEqual(store.displayProducts.count, 8)
+        XCTAssertEqual(store.displayProducts.count, 14)
         XCTAssertTrue(store.installedIDs.contains("clip"))
         XCTAssertTrue(store.outdatedIDs.contains("clip"))
 
@@ -138,7 +138,7 @@ final class ArtTests: XCTestCase {
         }
 
         let store = ArtworkStore(localDirectory: directory, defaults: defaults)
-        XCTAssertEqual(store.installedProducts.count, 8)
+        XCTAssertEqual(store.installedProducts.count, 14)
         XCTAssertTrue(store.outdatedIDs.isEmpty)
         for product in store.installedProducts {
             let url = try XCTUnwrap(store.fileURL(for: product))
@@ -177,7 +177,7 @@ final class ArtTests: XCTestCase {
         let store = ArtworkStore(localDirectory: directory, catalogURL: base, defaults: defaults, session: session)
         await store.refreshCatalog()
         XCTAssertNil(store.catalogError)
-        XCTAssertEqual(store.displayProducts.count, 8)
+        XCTAssertEqual(store.displayProducts.count, 14)
         XCTAssertTrue(FileManager.default.fileExists(atPath: directory.appendingPathComponent("catalog.json").path))
 
         let clip = try XCTUnwrap(store.product(id: "clip"))
@@ -204,7 +204,7 @@ final class ArtTests: XCTestCase {
         let cached = ArtworkStore(localDirectory: directory, catalogURL: base, defaults: defaults, session: session)
         await cached.refreshCatalog()
         XCTAssertNotNil(cached.catalogError)
-        XCTAssertEqual(cached.displayProducts.count, 8)
+        XCTAssertEqual(cached.displayProducts.count, 14)
     }
 
     func testManifestsAndFilesAreConsistent() throws {

@@ -69,7 +69,7 @@
 设置页分别提供「软件更新」和「素材库」两个入口，各自打开独立弹窗：
 
 - **软件更新**（点击「检查更新…」打开）：打开即请求 `https://api.github.com/repos/LeoonLiang/BlueMate/releases/latest`，按数字比较三段版本号，只有远端更新时才提示「发现新版本」，并展示 Release 的更新内容；点击「下载并更新」后按当前芯片选择安装包（Apple Silicon 取 `BlueMate-Apple-Silicon.zip`，Intel 取 `BlueMate-Intel.zip`），下载安装包并按 Release 提供的 SHA-256 摘要校验，`ditto` 解压并校验 `Info.plist` 版本号与应用标识，再原子替换当前 `.app` 并重启应用；失败会保留旧版本并显示原因
-- **素材库**（点击「管理素材…」打开）：列出远端素材清单 `https://leoonliang.github.io/BlueMate/artworks/manifest.json` 中的产品，显示「61 帧动画」或「静态配图」与大小，可按需「下载」「更新」或「删除」。应用默认内置 AirPods、AirPods Pro、AirPods Max 三款 WebP 序列，也可以删除；其余素材（HUAWEI FreeClip、FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2）维护在远端 `site/artworks/`，推送官网后清单即生效，用户打开弹窗即可看到并选择性下载，无需发布新版本
+- **素材库**（点击「管理素材…」打开）：列出远端素材清单 `https://leoonliang.github.io/BlueMate/artworks/manifest.json` 中的产品，显示「61 帧动画」或「静态配图」与大小，可按需「下载」「更新」或「删除」。应用默认内置 AirPods、AirPods Pro、AirPods Max 三款 WebP 序列，也可以删除；其余素材（HUAWEI FreeClip、FreeClip 2、Galaxy Buds3、Galaxy Buds3 Pro、vivo TWS 5 Pro、HONOR Clip Pro、Xiaomi Buds 4 Pro、OPPO Enco X2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2）维护在远端 `site/artworks/`，推送官网后清单即生效，用户打开弹窗即可看到并选择性下载，无需发布新版本
 - 下载的素材保存在 `~/Library/Application Support/BlueMate/Artworks/`，按清单中的 SHA-256 校验；远端清单和下载的文件会缓存，离线时仍可使用已下载素材；删除内置素材后会在偏好中记录，不再展示
 - 命令行自检：`dist/BlueMate.app/Contents/MacOS/BlueMate --check-update` 打印 `update=latest` 或 `update=available … url=…`
 
@@ -88,7 +88,8 @@
 
 - [Apple AirPods](https://www.apple.com/airpods/) 的 AirPods、AirPods Pro 和 Max 系列使用官网 AR 模型离线渲染的 61 帧序列，打包为 WebP 雪碧图随应用内置（共约 1.2 MB）；运行时按格裁切播放
 - [华为 FreeClip](https://consumer.huawei.com/cn/headphones/freeclip/) 使用官网充电盒和两张不同角度的耳机图合成 61 帧动画，同样打包为 WebP 雪碧图托管在 `site/artworks/clip.webp`。原图保存在 `Artwork/FreeClip`，安装 Pillow 后可在项目根目录运行 `python3 scripts/render-freeclip.py` 重新生成帧，再排成雪碧图并运行清单脚本
-- FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 使用厂商产品图，托管在 `site/artworks/` 作为静态配图
+- FreeClip 2、Galaxy Buds3、Galaxy Buds3 Pro、vivo TWS 5 Pro、HONOR Clip Pro、Xiaomi Buds 4 Pro、OPPO Enco X2 使用官网透明产品渲染图合成 61 帧动画：三星两款用同画布的合盖 / 开盖图淡入表现开盖，vivo TWS 5 Pro 再用官方耳机弹出渲染图表现耳机升起，其余用开盖渲染图做弹出悬浮展示。原图保存在 `Artwork/<机型>`，安装 Pillow 后可在项目根目录运行 `python3 scripts/render-artworks.py` 一次重新生成全部 `site/artworks/*.webp`（`--only` 只渲染指定机型，`--preview` 输出帧预览）
+- FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 使用厂商产品图，托管在 `site/artworks/` 作为静态配图
 - 素材随应用或远端清单离线/按需加载。厂商素材权利归原权利人，公开分发前请确认授权或替换素材
 
 ## 构建

@@ -66,10 +66,97 @@
       "keywords": [
         "freeclip2"
       ],
-      "animated": false,
-      "file": "clip2.png",
-      "size": 79060,
-      "sha256": "7f031e5d54194cacaedb0f759c76908cde8db433b3c85302b093c0f06089cb62"
+      "animated": true,
+      "file": "clip2.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 571232,
+      "sha256": "a43ef0c71403e53e6e8706e1769f2eb18e5a2d4ba7febaf423aed18c3e0ee7fc"
+    },
+    {
+      "id": "galaxy-buds3-pro",
+      "title": "Galaxy Buds3 Pro",
+      "keywords": [
+        "galaxybuds3pro"
+      ],
+      "animated": true,
+      "file": "galaxy-buds3-pro.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 689288,
+      "sha256": "81f17864799cd93a5de09bfd9a7ea9791f892ed9f6b27cddb37cbfb69e968316"
+    },
+    {
+      "id": "galaxy-buds3",
+      "title": "Galaxy Buds3",
+      "keywords": [
+        "galaxybuds3"
+      ],
+      "animated": true,
+      "file": "galaxy-buds3.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 648240,
+      "sha256": "83fdd46400e5b72ba7b3c0c64e06157a68375d0c4695dc02997de4dc66a9d1a5"
+    },
+    {
+      "id": "vivo-tws-5-pro",
+      "title": "vivo TWS 5 Pro",
+      "keywords": [
+        "vivotws5pro"
+      ],
+      "animated": true,
+      "file": "vivo-tws-5-pro.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 517870,
+      "sha256": "21f92058b8a63f9ae95e3f04e694ce56785f47029cdc3a434d647dac2b1e49a5"
+    },
+    {
+      "id": "honor-clip-pro",
+      "title": "HONOR Clip Pro",
+      "keywords": [
+        "honorclippro"
+      ],
+      "animated": true,
+      "file": "honor-clip-pro.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 732830,
+      "sha256": "13b970cdc9528cd888c4346e8a9a2c86917cff4176591681d30126ea87f87135"
+    },
+    {
+      "id": "xiaomi-buds-4-pro",
+      "title": "Xiaomi Buds 4 Pro",
+      "keywords": [
+        "xiaomibuds4pro"
+      ],
+      "animated": true,
+      "file": "xiaomi-buds-4-pro.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 781640,
+      "sha256": "38d430c751ddbb9b7a175b5a61334b354bb25cedb2bc8285cf100d5f5f8e97ab"
+    },
+    {
+      "id": "oppo-enco-x2",
+      "title": "OPPO Enco X2",
+      "keywords": [
+        "oppoencox2"
+      ],
+      "animated": true,
+      "file": "oppo-enco-x2.webp",
+      "columns": 8,
+      "frameSize": 360,
+      "frames": 61,
+      "size": 615092,
+      "sha256": "fe5d64dd31e8163b8e4471869bc25c95703340f640cb51947e76159533f21934"
     },
     {
       "id": "freebudspro5",
