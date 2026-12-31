@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BlueMate · 菜单栏里的蓝牙管家</title>
-<meta name="description" content="BlueMate 蓝牙管家：原生 macOS 菜单栏蓝牙管理工具。一键连接与断开设备，连接时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。免费开源，支持 Intel 与 Apple 芯片。">
+<title data-i18n="meta.title">BlueMate · 菜单栏里的蓝牙管家</title>
+<meta name="description" content="BlueMate 蓝牙管家：原生 macOS 菜单栏蓝牙管理工具。一键连接与断开设备，连接时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。免费开源，支持 Intel 与 Apple 芯片。" data-i18n-attr="content:meta.description">
 <meta property="og:type" content="website">
-<meta property="og:title" content="BlueMate · 菜单栏里的蓝牙管家">
-<meta property="og:description" content="原生 macOS 菜单栏蓝牙管理工具：一键连接断开、连接弹窗开盖动画、重启蓝牙、接管系统蓝牙图标。">
+<meta property="og:title" content="BlueMate · 菜单栏里的蓝牙管家" data-i18n-attr="content:meta.title">
+<meta property="og:description" content="原生 macOS 菜单栏蓝牙管理工具：一键连接断开、连接弹窗开盖动画、重启蓝牙、接管系统蓝牙图标。" data-i18n-attr="content:meta.ogDescription">
 <meta property="og:url" content="https://leoonliang.github.io/BlueMate/">
 <meta property="og:image" content="https://leoonliang.github.io/BlueMate/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -17,19 +17,23 @@
 <body>
 
 <header class="nav">
-  <a class="brand" href="#top" aria-label="BlueMate 首页">
+  <a class="brand" href="#top" aria-label="BlueMate 首页" data-i18n-attr="aria-label:nav.home">
     <svg class="rune" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 15.5V2.5M9 15.5l3.5-3.51L5.5 6.01M9 2.5l3.5 3.51L5.5 11.99"/></svg>
     <span>BlueMate</span>
   </a>
-  <nav class="nav-links" aria-label="页面导航">
-    <a href="#features">功能</a>
-    <a href="#shots">截图</a>
-    <a href="#download">下载</a>
-    <a href="#contribute">贡献动画</a>
+  <nav class="nav-links" aria-label="页面导航" data-i18n-attr="aria-label:nav.label">
+    <a href="#features" data-i18n="nav.features">功能</a>
+    <a href="#shots" data-i18n="nav.shots">截图</a>
+    <a href="#download" data-i18n="nav.download">下载</a>
+    <a href="#contribute" data-i18n="nav.contribute">贡献动画</a>
   </nav>
   <div class="nav-actions">
+    <div class="lang-switch" role="group" aria-label="切换语言" data-i18n-attr="aria-label:nav.lang">
+      <button type="button" data-lang="zh" aria-pressed="true">中文</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
     <a class="nav-gh" href="https://github.com/LeoonLiang/BlueMate">GitHub</a>
-    <a class="star-btn" href="https://github.com/LeoonLiang/BlueMate" aria-label="在 GitHub 上 Star BlueMate">
+    <a class="star-btn" href="https://github.com/LeoonLiang/BlueMate" aria-label="在 GitHub 上 Star BlueMate" data-i18n-attr="aria-label:nav.star">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.45 4.9.71-3.55 3.46.84 4.88L8 12.1l-4.39 2.3.84-4.88L.9 6.06l4.9-.71L8 .9z"/></svg>
       <span>Star</span>
       <span class="count" data-star-count></span>
@@ -41,179 +45,179 @@
 
   <section class="hero">
     <div class="hero-copy">
-      <p class="eyebrow">macOS 菜单栏蓝牙管理工具</p>
-      <h1>菜单栏里的<br>蓝牙管家。</h1>
-      <p class="lede">一键连接与断开、电量一目了然。设备连上的一刻，弹出一张开盖动画卡片——这是给 AirPods 的仪式感，也是专治「连上耳机没声音」的小工具。</p>
+      <p class="eyebrow" data-i18n="hero.eyebrow">macOS 菜单栏蓝牙管理工具</p>
+      <h1 data-i18n-html="hero.title">菜单栏里的<br>蓝牙管家。</h1>
+      <p class="lede" data-i18n="hero.lede">一键连接与断开、电量一目了然。设备连上的一刻，弹出一张开盖动画卡片——这是给 AirPods 的仪式感，也是专治「连上耳机没声音」的小工具。</p>
       <div class="cta">
         <a class="btn primary" data-dl="arm" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip">
-          <span class="btn-row"><span class="btn-label">下载 Apple 芯片版</span><span class="rec" data-rec="arm" hidden>推荐</span></span>
-          <span class="btn-sub">Apple Silicon · M 系列</span>
+          <span class="btn-row"><span class="btn-label" data-i18n="hero.dlArm">下载 Apple 芯片版</span><span class="rec" data-rec="arm" hidden data-i18n="hero.recommended">推荐</span></span>
+          <span class="btn-sub" data-i18n="hero.dlArmSub">Apple Silicon · M 系列</span>
         </a>
         <a class="btn" data-dl="intel" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip">
-          <span class="btn-row"><span class="btn-label">下载 Intel 版</span><span class="rec" data-rec="intel" hidden>推荐</span></span>
-          <span class="btn-sub">x86_64 · 旧款 Mac</span>
+          <span class="btn-row"><span class="btn-label" data-i18n="hero.dlIntel">下载 Intel 版</span><span class="rec" data-rec="intel" hidden data-i18n="hero.recommended">推荐</span></span>
+          <span class="btn-sub" data-i18n="hero.dlIntelSub">x86_64 · 旧款 Mac</span>
         </a>
       </div>
-      <p class="meta"><span data-version>最新版 v1.0.0</span> · macOS 13 及以上 · <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a></p>
+      <p class="meta"><span data-version>最新版 v1.0.0</span> · <span data-i18n="hero.metaOs">macOS 13 及以上</span> · <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a></p>
     </div>
 
     <div class="demo" id="demo">
       <div class="demo-bar">
-        <div class="seg" id="demo-products" role="group" aria-label="选择产品"></div>
+        <div class="seg" id="demo-products" role="group" aria-label="选择产品" data-i18n-attr="aria-label:demo.productsAria"></div>
         <div class="demo-actions">
-          <div class="seg" id="demo-styles" role="group" aria-label="弹窗样式">
-            <button type="button" data-value="card" aria-pressed="true">卡片</button>
-            <button type="button" data-value="compact" aria-pressed="false">胶囊</button>
+          <div class="seg" id="demo-styles" role="group" aria-label="弹窗样式" data-i18n-attr="aria-label:demo.stylesAria">
+            <button type="button" data-value="card" aria-pressed="true" data-i18n="demo.styleCard">卡片</button>
+            <button type="button" data-value="compact" aria-pressed="false" data-i18n="demo.styleCompact">胶囊</button>
           </div>
-          <div class="seg" id="demo-themes" role="group" aria-label="深浅外观">
-            <button type="button" data-value="light" aria-pressed="true">浅色</button>
-            <button type="button" data-value="dark" aria-pressed="false">深色</button>
+          <div class="seg" id="demo-themes" role="group" aria-label="深浅外观" data-i18n-attr="aria-label:demo.themesAria">
+            <button type="button" data-value="light" aria-pressed="true" data-i18n="demo.themeLight">浅色</button>
+            <button type="button" data-value="dark" aria-pressed="false" data-i18n="demo.themeDark">深色</button>
           </div>
-          <button type="button" class="replay" id="demo-replay">重播</button>
+          <button type="button" class="replay" id="demo-replay" data-i18n="demo.replay">重播</button>
         </div>
       </div>
       <div class="stage" id="stage" data-style="card" data-theme="light">
         <div class="stage-frame" id="stage-frame"></div>
-        <p class="stage-hint">与应用内同一套 61 帧序列 · 1.14 秒开盖 · 停留 4 秒</p>
+        <p class="stage-hint" data-i18n="demo.hint">与应用内同一套 61 帧序列 · 1.14 秒开盖 · 停留 4 秒</p>
       </div>
     </div>
   </section>
 
   <section class="section" id="features">
     <div class="section-head">
-      <p class="eyebrow">01 — 功能</p>
-      <h2>小工具，管好每一条蓝牙连接。</h2>
+      <p class="eyebrow" data-i18n="features.eyebrow">01 — 功能</p>
+      <h2 data-i18n="features.title">小工具，管好每一条蓝牙连接。</h2>
     </div>
     <div class="features">
       <article>
         <span class="num">01</span>
-        <h3>设备列表</h3>
-        <p>已连接与未连接分组显示，一键连接或断开。音频设备按系统信息标注「音乐和通话」「音乐播放」「语音通话」，缺少 A2DP 时提醒重新连接。</p>
+        <h3 data-i18n="feature1.title">设备列表</h3>
+        <p data-i18n="feature1.body">已连接与未连接分组显示，一键连接或断开。音频设备按系统信息标注「音乐和通话」「音乐播放」「语音通话」，缺少 A2DP 时提醒重新连接。</p>
       </article>
       <article>
         <span class="num">02</span>
-        <h3>连接弹窗</h3>
-        <p>设备连上的一刻，61 帧开盖动画卡片弹出 4 秒，电量以系统读数为准，多台设备依次排队。可在设置中切换为右上角胶囊或关闭。</p>
+        <h3 data-i18n="feature2.title">连接弹窗</h3>
+        <p data-i18n="feature2.body">设备连上的一刻，61 帧开盖动画卡片弹出 4 秒，电量以系统读数为准，多台设备依次排队。可在设置中切换为右上角胶囊或关闭。</p>
       </article>
       <article>
         <span class="num">03</span>
-        <h3>重启蓝牙</h3>
-        <p>一键结束卡死的 bluetoothd，等待系统拉起后自动回连之前的设备——专治「连上耳机没声音」。</p>
+        <h3 data-i18n="feature3.title">重启蓝牙</h3>
+        <p data-i18n="feature3.body">一键结束卡死的 bluetoothd，等待系统拉起后自动回连之前的设备——专治「连上耳机没声音」。</p>
       </article>
       <article>
         <span class="num">04</span>
-        <h3>蓝牙开关</h3>
-        <p>菜单栏直接开关蓝牙，关闭前有确认提示；断开键盘、鼠标等输入设备前同样会二次确认，避免误触。</p>
+        <h3 data-i18n="feature4.title">蓝牙开关</h3>
+        <p data-i18n="feature4.body">菜单栏直接开关蓝牙，关闭前有确认提示；断开键盘、鼠标等输入设备前同样会二次确认，避免误触。</p>
       </article>
       <article>
         <span class="num">05</span>
-        <h3>接管图标位</h3>
-        <p>自绘蓝牙符文与系统图标同形同尺寸，接管原来的菜单栏槽位，还可一键隐藏或恢复系统蓝牙图标。</p>
+        <h3 data-i18n="feature5.title">接管图标位</h3>
+        <p data-i18n="feature5.body">自绘蓝牙符文与系统图标同形同尺寸，接管原来的菜单栏槽位，还可一键隐藏或恢复系统蓝牙图标。</p>
       </article>
       <article>
         <span class="num">06</span>
-        <h3>自动更新</h3>
-        <p>设置页显示当前版本，一键从 GitHub Releases 检查更新；按芯片自动下载替换并重启，全程留在应用内完成。</p>
+        <h3 data-i18n="feature6.title">自动更新</h3>
+        <p data-i18n="feature6.body">设置页显示当前版本，一键从 GitHub Releases 检查更新；按芯片自动下载替换并重启，全程留在应用内完成。</p>
       </article>
     </div>
   </section>
 
   <section class="section" id="shots">
     <div class="section-head">
-      <p class="eyebrow">02 — 截图</p>
-      <h2>浅色与深色，都长在系统里。</h2>
-      <p class="section-lede">macOS 26 使用 Liquid Glass，旧系统回退原生材质。外观默认跟随系统，也可以在设置里固定为浅色或深色。</p>
+      <p class="eyebrow" data-i18n="shots.eyebrow">02 — 截图</p>
+      <h2 data-i18n="shots.title">浅色与深色，都长在系统里。</h2>
+      <p class="section-lede" data-i18n="shots.lede">macOS 26 使用 Liquid Glass，旧系统回退原生材质。外观默认跟随系统，也可以在设置里固定为浅色或深色。</p>
     </div>
     <div class="shots">
       <figure>
-        <img src="assets/screenshots/devices-light.png" width="688" height="864" alt="BlueMate 设备列表浅色外观：已连接 AirPods Pro 与 Magic Keyboard，下方为未连接设备" loading="lazy">
-        <figcaption>设备列表 · 浅色</figcaption>
+        <img src="assets/screenshots/devices-light.png" width="688" height="864" alt="BlueMate 设备列表浅色外观：已连接 AirPods Pro 与 Magic Keyboard，下方为未连接设备" loading="lazy" data-i18n-attr="alt:shots.devicesLightAlt">
+        <figcaption data-i18n="shots.devicesLightCaption">设备列表 · 浅色</figcaption>
       </figure>
       <figure class="figure-dark">
-        <img src="assets/screenshots/devices-dark.png" width="688" height="864" alt="BlueMate 设备列表深色外观" loading="lazy">
-        <figcaption>设备列表 · 深色</figcaption>
+        <img src="assets/screenshots/devices-dark.png" width="688" height="864" alt="BlueMate 设备列表深色外观" loading="lazy" data-i18n-attr="alt:shots.devicesDarkAlt">
+        <figcaption data-i18n="shots.devicesDarkCaption">设备列表 · 深色</figcaption>
       </figure>
       <figure>
-        <img src="assets/screenshots/settings-light.png" width="632" height="790" alt="BlueMate 设置页浅色外观：外观、连接弹窗、登录项、故障排查与软件更新" loading="lazy">
-        <figcaption>设置与更新 · 浅色</figcaption>
+        <img src="assets/screenshots/settings-light.png" width="632" height="790" alt="BlueMate 设置页浅色外观：外观、连接弹窗、登录项、故障排查与软件更新" loading="lazy" data-i18n-attr="alt:shots.settingsLightAlt">
+        <figcaption data-i18n="shots.settingsLightCaption">设置与更新 · 浅色</figcaption>
       </figure>
       <figure class="figure-dark">
-        <img src="assets/screenshots/settings-dark.png" width="632" height="790" alt="BlueMate 设置页深色外观" loading="lazy">
-        <figcaption>设置与更新 · 深色</figcaption>
+        <img src="assets/screenshots/settings-dark.png" width="632" height="790" alt="BlueMate 设置页深色外观" loading="lazy" data-i18n-attr="alt:shots.settingsDarkAlt">
+        <figcaption data-i18n="shots.settingsDarkCaption">设置与更新 · 深色</figcaption>
       </figure>
     </div>
   </section>
 
   <section class="download" id="download">
     <div class="section-head">
-      <p class="eyebrow">03 — 下载</p>
-      <h2>选择你的芯片，下载即用。</h2>
-      <p class="section-lede"><span data-version>最新版 v1.0.0</span> · macOS 13 及以上 · 两个安装包均为原生架构，完全免费开源。</p>
+      <p class="eyebrow" data-i18n="download.eyebrow">03 — 下载</p>
+      <h2 data-i18n="download.title">选择你的芯片，下载即用。</h2>
+      <p class="section-lede"><span data-version>最新版 v1.0.0</span> · <span data-i18n="download.lede">macOS 13 及以上 · 两个安装包均为原生架构，完全免费开源。</span></p>
     </div>
     <div class="dl-grid">
       <a class="dl-card" data-dl="arm" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip">
         <span class="dl-chip">Apple Silicon</span>
         <strong>BlueMate-Apple-Silicon.zip</strong>
-        <span class="dl-note">适用于 M1 / M2 / M3 / M4 系列 Mac</span>
+        <span class="dl-note" data-i18n="dl.armNote">适用于 M1 / M2 / M3 / M4 系列 Mac</span>
       </a>
       <a class="dl-card" data-dl="intel" href="https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip">
         <span class="dl-chip">Intel</span>
         <strong>BlueMate-Intel.zip</strong>
-        <span class="dl-note">适用于 x86_64 架构的旧款 Mac</span>
+        <span class="dl-note" data-i18n="dl.intelNote">适用于 x86_64 架构的旧款 Mac</span>
       </a>
     </div>
     <div class="install">
-      <h3>安装说明</h3>
+      <h3 data-i18n="install.title">安装说明</h3>
       <ol>
-        <li><span class="step-num">1</span><p>解压 zip，将 <code>BlueMate.app</code> 拖入「应用程序」文件夹。</p></li>
-        <li><span class="step-num">2</span><p>首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>。</p></li>
-        <li><span class="step-num">3</span><p>连接与开关设备依赖 <code>blueutil</code>：<code>brew install blueutil</code>。</p></li>
-        <li><span class="step-num">4</span><p>在设置里打开「登录时自动启动」。之后的版本在「设置 → 软件更新」一键检查并自动安装。</p></li>
+        <li><span class="step-num">1</span><p data-i18n-html="install.step1">解压 zip，将 <code>BlueMate.app</code> 拖入「应用程序」文件夹。</p></li>
+        <li><span class="step-num">2</span><p data-i18n-html="install.step2">首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>。</p></li>
+        <li><span class="step-num">3</span><p data-i18n-html="install.step3">连接与开关设备依赖 <code>blueutil</code>：<code>brew install blueutil</code>。</p></li>
+        <li><span class="step-num">4</span><p data-i18n="install.step4">在设置里打开「登录时自动启动」。之后的版本在「设置 → 软件更新」一键检查并自动安装。</p></li>
       </ol>
-      <p class="install-note">应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可。也可以前往 <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a> 手动下载任意版本。</p>
+      <p class="install-note" data-i18n-html="install.note">应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可。也可以前往 <a href="https://github.com/LeoonLiang/BlueMate/releases">GitHub Releases</a> 手动下载任意版本。</p>
     </div>
   </section>
 
   <section class="section" id="contribute">
     <div class="section-head">
-      <p class="eyebrow">04 — 一起玩</p>
-      <h2>欢迎 PR 更多产品动画。</h2>
-      <p class="section-lede">目前内置 AirPods、AirPods Pro、AirPods Max 与 HUAWEI FreeClip 的 61 帧开盖动画，另有 FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 的静态配图。有新耳机的素材？欢迎提交 PR。</p>
+      <p class="eyebrow" data-i18n="contribute.eyebrow">04 — 一起玩</p>
+      <h2 data-i18n="contribute.title">欢迎 PR 更多产品动画。</h2>
+      <p class="section-lede" data-i18n="contribute.lede">目前内置 AirPods、AirPods Pro、AirPods Max 与 HUAWEI FreeClip 的 61 帧开盖动画，另有 FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 的静态配图。有新耳机的素材？欢迎提交 PR。</p>
     </div>
     <div class="steps">
       <div class="step-row">
         <span class="num">01</span>
         <div>
-          <h3>准备 61 帧序列</h3>
-          <p>透明背景 PNG，360×360，命名 <code>00.png</code> 到 <code>60.png</code>，放入 <code>Resources/Headphones/&lt;product&gt;/</code>。两张静态图（<code>.png</code>）同样欢迎。</p>
+          <h3 data-i18n="contribute.step1Title">准备 61 帧序列</h3>
+          <p data-i18n-html="contribute.step1Body">透明背景 PNG，360×360，命名 <code>00.png</code> 到 <code>60.png</code>，放入 <code>Resources/Headphones/&lt;product&gt;/</code>。两张静态图（<code>.png</code>）同样欢迎。</p>
         </div>
       </div>
       <div class="step-row">
         <span class="num">02</span>
         <div>
-          <h3>登记型号</h3>
-          <p>在 <code>Sources/BlueMate/Views/HeadphoneArt.swift</code> 的 <code>Headphone</code> 枚举里加一个 case，并在 <code>match</code> 里补上设备名称关键词。</p>
+          <h3 data-i18n="contribute.step2Title">登记型号</h3>
+          <p data-i18n-html="contribute.step2Body">在 <code>Sources/BlueMate/Views/HeadphoneArt.swift</code> 的 <code>Headphone</code> 枚举里加一个 case，并在 <code>match</code> 里补上设备名称关键词。</p>
         </div>
       </div>
       <div class="step-row">
         <span class="num">03</span>
         <div>
-          <h3>跑测试并提交 PR</h3>
-          <p><code>swift test</code> 会校验每款产品的帧数与尺寸。PR 里写清产品型号与素材来源；没有代码也可以直接在 Issue 里上传素材。</p>
+          <h3 data-i18n="contribute.step3Title">跑测试并提交 PR</h3>
+          <p data-i18n-html="contribute.step3Body"><code>swift test</code> 会校验每款产品的帧数与尺寸。PR 里写清产品型号与素材来源；没有代码也可以直接在 Issue 里上传素材。</p>
         </div>
       </div>
     </div>
     <div class="contribute-cta">
-      <a class="btn btn-inline primary" href="https://github.com/LeoonLiang/BlueMate/compare">发起 Pull Request</a>
-      <a class="btn btn-inline" href="https://github.com/LeoonLiang/BlueMate/issues/new">在 Issue 提供素材</a>
+      <a class="btn btn-inline primary" href="https://github.com/LeoonLiang/BlueMate/compare" data-i18n="contribute.pr">发起 Pull Request</a>
+      <a class="btn btn-inline" href="https://github.com/LeoonLiang/BlueMate/issues/new" data-i18n="contribute.issue">在 Issue 提供素材</a>
     </div>
   </section>
 
   <section class="star-cta" id="star">
-    <p class="eyebrow">05 — 如果它好用</p>
-    <h2>在 GitHub 点个 Star。</h2>
-    <p class="section-lede">点一下 Star，让更多用 Mac 的人看见这个小工具。</p>
-    <a class="star-btn big" href="https://github.com/LeoonLiang/BlueMate" aria-label="在 GitHub 上 Star BlueMate">
+    <p class="eyebrow" data-i18n="star.eyebrow">05 — 如果它好用</p>
+    <h2 data-i18n="star.title">在 GitHub 点个 Star。</h2>
+    <p class="section-lede" data-i18n="star.lede">点一下 Star，让更多用 Mac 的人看见这个小工具。</p>
+    <a class="star-btn big" href="https://github.com/LeoonLiang/BlueMate" aria-label="在 GitHub 上 Star BlueMate" data-i18n-attr="aria-label:nav.star">
       <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .9l2.2 4.45 4.9.71-3.55 3.46.84 4.88L8 12.1l-4.39 2.3.84-4.88L.9 6.06l4.9-.71L8 .9z"/></svg>
       <span>Star BlueMate</span>
       <span class="count" data-star-count></span>
@@ -225,14 +229,14 @@
 <footer>
   <div class="footer-inner">
     <span>© 2026 LeoonLiang · BlueMate · MIT License</span>
-    <nav class="footer-links" aria-label="页脚链接">
+    <nav class="footer-links" aria-label="页脚链接" data-i18n-attr="aria-label:footer.linksAria">
       <a href="https://github.com/LeoonLiang/BlueMate">GitHub</a>
       <a href="https://github.com/LeoonLiang/BlueMate/releases">Releases</a>
-      <a href="https://github.com/LeoonLiang/BlueMate/blob/main/CHANGELOG.md">更新日志</a>
+      <a href="https://github.com/LeoonLiang/BlueMate/blob/main/CHANGELOG.md" data-i18n="footer.changelog">更新日志</a>
       <a href="https://github.com/LeoonLiang/BlueMate/issues">Issues</a>
     </nav>
   </div>
-  <p class="disclaimer">Apple AirPods、HUAWEI FreeClip、Beats 等产品图与模型渲染序列的权利归原权利人，仅用于产品功能展示，不随 MIT 协议授权。应用通过 GitHub Releases 分发与更新。</p>
+  <p class="disclaimer" data-i18n="footer.disclaimer">Apple AirPods、HUAWEI FreeClip、Beats 等产品图与模型渲染序列的权利归原权利人，仅用于产品功能展示，不随 MIT 协议授权。应用通过 GitHub Releases 分发与更新。</p>
 </footer>
 
 <script src="assets/app.js" defer></script>

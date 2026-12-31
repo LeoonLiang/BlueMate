@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "蓝牙管家";
+"NSBluetoothAlwaysUsageDescription" = "蓝牙管家需要访问蓝牙以显示设备连接提醒、连接或断开已配对设备，以及开关蓝牙。";
+"NSBluetoothPeripheralUsageDescription" = "蓝牙管家需要访问蓝牙以显示设备连接提醒、连接或断开已配对设备，以及开关蓝牙。";

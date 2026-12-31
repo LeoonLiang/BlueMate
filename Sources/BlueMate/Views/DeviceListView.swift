@@ -9,19 +9,20 @@ struct DeviceListView: View {
                 Label(error, systemImage: "exclamationmark.triangle.fill").font(.callout).foregroundStyle(.orange)
             }
             if model.devices.isEmpty && model.refreshing {
-                ProgressView("正在读取设备…")
+                ProgressView(L10n.tr("正在读取设备…"))
             } else if !model.powered {
-                hint("蓝牙已关闭", "打开上方开关以连接设备。")
+                hint(L10n.tr("蓝牙已关闭"), L10n.tr("打开上方开关以连接设备。"))
             } else if model.devices.isEmpty {
-                if model.scanError == nil { hint("暂无配对设备", "在下方「系统蓝牙设置」中添加设备。") }
-                else { Button("重试") { model.refresh() } }
+                if model.scanError == nil { hint(L10n.tr("暂无配对设备"), L10n.tr("在下方「系统蓝牙设置」中添加设备。")) }
+                else { Button(L10n.tr("重试")) { model.refresh() } }
             } else {
                 ScrollView {
                     VStack(spacing: 12) {
-                        section("已连接", model.devices.filter(\.connected))
-                        section("未连接", model.devices.filter { !$0.connected })
+                        section(L10n.tr("已连接"), model.devices.filter(\.connected))
+                        section(L10n.tr("未连接"), model.devices.filter { !$0.connected })
                     }
                 }
+                .scrollIndicators(.hidden)
             }
         }
     }
@@ -68,7 +69,7 @@ struct DeviceRow: View {
                 Text(device.detailText)
                     .foregroundStyle(.secondary).font(.caption).lineLimit(1)
                 if device.a2dpMissingWarning {
-                    Label("音乐可能无声，试试重新连接", systemImage: "exclamationmark.triangle.fill")
+                    Label(L10n.tr("音乐可能无声，试试重新连接"), systemImage: "exclamationmark.triangle.fill")
                         .foregroundStyle(.orange).font(.caption)
                 }
             }
@@ -76,9 +77,11 @@ struct DeviceRow: View {
             if model.busyDevices.contains(device.id) {
                 ProgressView().controlSize(.small).frame(width: 52)
             } else {
-                Button(device.connected ? "断开" : "连接") {
+                Button(device.connected ? L10n.tr("断开") : L10n.tr("连接")) {
                     if device.connected && device.isHID {
-                        guard confirmAction(title: "断开「\(device.name)」？", message: "断开输入设备后可能无法操作电脑。", confirmTitle: "断开") else { return }
+                        guard confirmAction(title: L10n.trf("断开「%@」？", device.name),
+                                            message: L10n.tr("断开输入设备后可能无法操作电脑。"),
+                                            confirmTitle: L10n.tr("断开")) else { return }
                     }
                     model.toggle(device)
                 }
@@ -90,20 +93,20 @@ struct DeviceRow: View {
         .help(device.name)
         .contextMenu {
             if device.isAudioDevice || Headphone.match(device.name) != nil || !device.isHID {
-                Picker("连接弹窗配图", selection: Binding(
+                Picker(L10n.tr("连接弹窗配图"), selection: Binding(
                     get: { device.overrideArt() },
                     set: { product in
                         device.setArtwork(product)
                         if model.popupStyle != .off, let art = device.artwork() { model.preview?(art.title) }
                     }
                 )) {
-                    Text("自动识别").tag(Headphone?.none)
+                    Text(L10n.tr("自动识别")).tag(Headphone?.none)
                     ForEach(Headphone.allCases, id: \.self) { product in
                         Text(product.title).tag(Optional(product))
                     }
                 }.pickerStyle(.menu)
             }
-            Button("复制地址 · \(device.address)") {
+            Button(L10n.trf("复制地址 · %@", device.address)) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(device.address, forType: .string)
             }

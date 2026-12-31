@@ -15,11 +15,15 @@ extension View {
 struct BatteryStrip: View {
     let device: BTDevice
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: 8) {
             ForEach(device.batteries, id: \.label) { level in
                 HStack(spacing: 3) {
-                    if !level.label.isEmpty { Text(level.label).foregroundStyle(.secondary) }
+                    if !level.label.isEmpty {
+                        Text(L10n.tr(level.label)).foregroundStyle(.secondary)
+                            .lineLimit(1).minimumScaleFactor(0.65)
+                    }
                     Text("\(level.percent)%").monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.65)
                     Image(systemName: "battery.\(Int((Double(level.percent) / 25).rounded()) * 25)percent")
                         .foregroundStyle(level.percent <= 20 ? Color.red : Color.green)
                 }
@@ -27,7 +31,7 @@ struct BatteryStrip: View {
             }
         }
         .lineLimit(1)
-        .minimumScaleFactor(0.75)
+        .minimumScaleFactor(0.65)
     }
 }
 
@@ -38,14 +42,14 @@ struct ConnectionView: View {
     let close: () -> Void
 
     private var title: some View {
-        Text(preview && compact ? "预览 · " + device.name : device.name).font(compact ? .headline : .title2.bold())
+        Text(preview && compact ? L10n.trf("预览 · %@", device.name) : device.name).font(compact ? .headline : .title2.bold())
             .lineLimit(1).truncationMode(.middle)
     }
 
     private var status: some View {
         HStack(spacing: 5) {
             Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-            Text(preview ? "连接预览" : "已连接").foregroundStyle(.secondary)
+            Text(L10n.tr(preview ? "连接预览" : "已连接")).foregroundStyle(.secondary)
         }
         .font(.callout)
     }
@@ -81,7 +85,7 @@ struct ConnectionView: View {
             Image(systemName: "xmark").font(.caption.bold()).foregroundStyle(.secondary)
                 .frame(width: 22, height: 22).background(.secondary.opacity(0.12), in: Circle())
         }
-        .buttonStyle(.plain).accessibilityLabel("关闭提醒")
+        .buttonStyle(.plain).accessibilityLabel(L10n.tr("关闭提醒"))
     }
 
     var body: some View {

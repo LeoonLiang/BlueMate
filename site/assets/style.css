@@ -41,6 +41,7 @@ code {
   font-size: .88em;
   background: rgba(127, 127, 127, .14);
   padding: 2px 6px;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- nav ---------- */
@@ -91,6 +92,24 @@ code {
 
 .nav-actions { display: flex; align-items: center; gap: 18px; font-size: 14px; }
 
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--hair);
+  background: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+}
+.lang-switch button {
+  border: 0;
+  background: transparent;
+  padding: 6px 8px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.lang-switch button + button { border-left: 1px solid var(--hair); }
+.lang-switch button:hover { color: var(--ink); }
+.lang-switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
 .star-btn {
   display: inline-flex;
   align-items: center;
@@ -135,6 +154,14 @@ h1 {
   font-weight: 650;
   line-height: 1.06;
   letter-spacing: -.025em;
+}
+
+/* 英文标题更长：单独限制字号并给文案列多留宽度 */
+html[lang="en"] h1 {
+  font-size: clamp(38px, 4.4vw, 60px);
+}
+@media (min-width: 1041px) {
+  html[lang="en"] .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
 }
 
 .lede {
@@ -601,6 +628,8 @@ footer { padding: 32px 28px 44px; border-top: 1px solid var(--hair); }
   .cta .btn { width: 100%; }
   .shots { gap: 10px; }
   .nav-gh { display: none; }
+  .nav-actions { gap: 12px; }
+  .lang-switch button { padding: 6px 7px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

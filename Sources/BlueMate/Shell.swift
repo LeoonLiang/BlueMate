@@ -53,7 +53,7 @@ enum Shell {
             outHandle = try FileHandle(forWritingTo: outURL)
             errHandle = try FileHandle(forWritingTo: errURL)
         } catch {
-            throw ShellError(message: "无法创建临时文件：\(error.localizedDescription)")
+            throw ShellError(message: L10n.trf("无法创建临时文件：%@", error.localizedDescription))
         }
         defer {
             try? outHandle.close()
@@ -72,13 +72,13 @@ enum Shell {
         do {
             try process.run()
         } catch {
-            throw ShellError(message: "无法启动 \(executable)：\(error.localizedDescription)")
+            throw ShellError(message: L10n.trf("无法启动 %@：%@", executable, error.localizedDescription))
         }
 
         if semaphore.wait(timeout: .now() + timeout) == .timedOut {
             process.terminate()
             _ = semaphore.wait(timeout: .now() + 2)
-            throw ShellError(message: "命令执行超时：\((executable as NSString).lastPathComponent) \(arguments.joined(separator: " "))")
+            throw ShellError(message: L10n.trf("命令执行超时：%@", "\((executable as NSString).lastPathComponent) \(arguments.joined(separator: " "))"))
         }
 
         let stdout = (try? String(contentsOf: outURL, encoding: .utf8)) ?? ""

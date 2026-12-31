@@ -64,13 +64,68 @@ final class LayoutTests: XCTestCase {
             BTDevice(address: "03", name: "Leon 的 AirPods Max（办公室专用耳机）", connected: false, minorType: "Headphones", services: []),
             BTDevice(address: "04", name: "iPhone", connected: false, minorType: "Phone", services: []),
             BTDevice(address: "05", name: "Magic Mouse", connected: false, minorType: "Mouse", services: [])]
-        for dark in [true, false] {
-            let main = ContentView().environmentObject(model)
-            try render(main, "devices", 344, 432, dark)
-            try render(PreferencesView().environmentObject(model).frame(width: 316, height: 440), "settings", 316, 440, dark)
-            try render(ConnectionView(device: pods, compact: false, preview: false, close: {}), "card", 338, 318, dark)
-            try render(ConnectionView(device: pods, compact: true, preview: false, close: {}), "compact", 342, 78, dark)
+        let savedLanguage = UserDefaults.standard.object(forKey: "language")
+        let originalLanguage = L10n.language
+        defer {
+            if let savedLanguage { UserDefaults.standard.set(savedLanguage, forKey: "language") }
+            else { UserDefaults.standard.removeObject(forKey: "language") }
+            L10n.language = originalLanguage
         }
+        for language in [AppLanguage.zh, .en] {
+            model.language = language
+            let suffix = language == .zh ? "" : "-en"
+            for dark in [true, false] {
+                let main = ContentView().environmentObject(model)
+                try render(main, "devices\(suffix)", 344, 432, dark)
+                try render(PreferencesView().environmentObject(model).frame(width: 316, height: 440), "settings\(suffix)", 316, 440, dark)
+                try render(ConnectionView(device: pods, compact: false, preview: false, close: {}), "card\(suffix)", 338, 318, dark)
+                try render(ConnectionView(device: pods, compact: true, preview: false, close: {}), "compact\(suffix)", 342, 78, dark)
+            }
+        }
+    }
+
+    @MainActor func testAppIcon() throws {
+        let icon = BlueMateIcon.appIcon()
+        XCTAssertEqual(icon.size, NSSize(width: 128, height: 128))
+        XCTAssertFalse(icon.isTemplate)
+        if let directory = ProcessInfo.processInfo.environment["BLUEMATE_RENDER_DIR"] {
+            let rep = try XCTUnwrap(icon.tiffRepresentation.flatMap { NSBitmapImageRep(data: $0) })
+            try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: directory + "/appicon.png"))
+        }
+    }
+
+    @MainActor func testLanguageSwitchesLive() throws {
+        _ = NSApplication.shared
+        let savedLanguage = UserDefaults.standard.object(forKey: "language")
+        let originalLanguage = L10n.language
+        defer {
+            if let savedLanguage { UserDefaults.standard.set(savedLanguage, forKey: "language") }
+            else { UserDefaults.standard.removeObject(forKey: "language") }
+            L10n.language = originalLanguage
+        }
+        func bitmap(_ view: NSView) throws -> Data {
+            let rep = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))
+            view.cacheDisplay(in: view.bounds, to: rep)
+            return try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+        }
+        let size = NSSize(width: 316, height: 460)
+        let model = AppModel()
+        model.language = .zh
+        let live = NSHostingView(rootView: PreferencesView().environmentObject(model).frame(width: size.width, height: size.height))
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
+        window.contentView = live
+        live.layoutSubtreeIfNeeded()
+        model.language = .en
+        RunLoop.main.run(until: Date().addingTimeInterval(0.3))
+        live.layoutSubtreeIfNeeded()
+
+        let freshModel = AppModel()
+        freshModel.language = .en
+        let fresh = NSHostingView(rootView: PreferencesView().environmentObject(freshModel).frame(width: size.width, height: size.height))
+        let freshWindow = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: .borderless, backing: .buffered, defer: false)
+        freshWindow.contentView = fresh
+        fresh.layoutSubtreeIfNeeded()
+        XCTAssertEqual(try bitmap(live), try bitmap(fresh), "Switching language must refresh picker labels immediately")
     }
 
     @MainActor private func render<V: View>(_ view: V, _ name: String, _ width: CGFloat, _ height: CGFloat, _ dark: Bool) throws {

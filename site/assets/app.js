@@ -1,6 +1,284 @@
 (() => {
   "use strict";
 
+  /* ---------- language ---------- */
+
+  const LANG_KEY = "bluemate-lang";
+  const FALLBACK_VERSION = "v1.0.0";
+
+  const I18N = {
+    zh: {
+      "meta.title": "BlueMate · 菜单栏里的蓝牙管家",
+      "meta.description": "BlueMate 蓝牙管家：原生 macOS 菜单栏蓝牙管理工具。一键连接与断开设备，连接时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。免费开源，支持 Intel 与 Apple 芯片。",
+      "meta.ogDescription": "原生 macOS 菜单栏蓝牙管理工具：一键连接断开、连接弹窗开盖动画、重启蓝牙、接管系统蓝牙图标。",
+      "meta.latest": "最新版 {version}",
+
+      "nav.home": "BlueMate 首页",
+      "nav.label": "页面导航",
+      "nav.features": "功能",
+      "nav.shots": "截图",
+      "nav.download": "下载",
+      "nav.contribute": "贡献动画",
+      "nav.lang": "切换语言",
+      "nav.star": "在 GitHub 上 Star BlueMate",
+
+      "hero.eyebrow": "macOS 菜单栏蓝牙管理工具",
+      "hero.title": "菜单栏里的<br>蓝牙管家。",
+      "hero.lede": "一键连接与断开、电量一目了然。设备连上的一刻，弹出一张开盖动画卡片——这是给 AirPods 的仪式感，也是专治「连上耳机没声音」的小工具。",
+      "hero.dlArm": "下载 Apple 芯片版",
+      "hero.dlArmSub": "Apple Silicon · M 系列",
+      "hero.dlIntel": "下载 Intel 版",
+      "hero.dlIntelSub": "x86_64 · 旧款 Mac",
+      "hero.recommended": "推荐",
+      "hero.metaOs": "macOS 13 及以上",
+
+      "demo.productsAria": "选择产品",
+      "demo.stylesAria": "弹窗样式",
+      "demo.styleCard": "卡片",
+      "demo.styleCompact": "胶囊",
+      "demo.themesAria": "深浅外观",
+      "demo.themeLight": "浅色",
+      "demo.themeDark": "深色",
+      "demo.replay": "重播",
+      "demo.hint": "与应用内同一套 61 帧序列 · 1.14 秒开盖 · 停留 4 秒",
+      "demo.popupStatus": "已连接",
+      "demo.popupAria": "连接弹窗预览：{product} 已连接",
+      "demo.loading": "正在加载 {product} 动画…",
+      "demo.loadError": "动画加载失败，点「重播」重试",
+      "battery.left": "左",
+      "battery.right": "右",
+      "battery.case": "盒",
+
+      "features.eyebrow": "01 — 功能",
+      "features.title": "小工具，管好每一条蓝牙连接。",
+      "feature1.title": "设备列表",
+      "feature1.body": "已连接与未连接分组显示，一键连接或断开。音频设备按系统信息标注「音乐和通话」「音乐播放」「语音通话」，缺少 A2DP 时提醒重新连接。",
+      "feature2.title": "连接弹窗",
+      "feature2.body": "设备连上的一刻，61 帧开盖动画卡片弹出 4 秒，电量以系统读数为准，多台设备依次排队。可在设置中切换为右上角胶囊或关闭。",
+      "feature3.title": "重启蓝牙",
+      "feature3.body": "一键结束卡死的 bluetoothd，等待系统拉起后自动回连之前的设备——专治「连上耳机没声音」。",
+      "feature4.title": "蓝牙开关",
+      "feature4.body": "菜单栏直接开关蓝牙，关闭前有确认提示；断开键盘、鼠标等输入设备前同样会二次确认，避免误触。",
+      "feature5.title": "接管图标位",
+      "feature5.body": "自绘蓝牙符文与系统图标同形同尺寸，接管原来的菜单栏槽位，还可一键隐藏或恢复系统蓝牙图标。",
+      "feature6.title": "自动更新",
+      "feature6.body": "设置页显示当前版本，一键从 GitHub Releases 检查更新；按芯片自动下载替换并重启，全程留在应用内完成。",
+
+      "shots.eyebrow": "02 — 截图",
+      "shots.title": "浅色与深色，都长在系统里。",
+      "shots.lede": "macOS 26 使用 Liquid Glass，旧系统回退原生材质。外观默认跟随系统，也可以在设置里固定为浅色或深色。",
+      "shots.devicesLightAlt": "BlueMate 设备列表浅色外观：已连接 AirPods Pro 与 Magic Keyboard，下方为未连接设备",
+      "shots.devicesLightCaption": "设备列表 · 浅色",
+      "shots.devicesDarkAlt": "BlueMate 设备列表深色外观",
+      "shots.devicesDarkCaption": "设备列表 · 深色",
+      "shots.settingsLightAlt": "BlueMate 设置页浅色外观：外观、连接弹窗、登录项、故障排查与软件更新",
+      "shots.settingsLightCaption": "设置与更新 · 浅色",
+      "shots.settingsDarkAlt": "BlueMate 设置页深色外观",
+      "shots.settingsDarkCaption": "设置与更新 · 深色",
+
+      "download.eyebrow": "03 — 下载",
+      "download.title": "选择你的芯片，下载即用。",
+      "download.lede": "macOS 13 及以上 · 两个安装包均为原生架构，完全免费开源。",
+      "dl.armNote": "适用于 M1 / M2 / M3 / M4 系列 Mac",
+      "dl.intelNote": "适用于 x86_64 架构的旧款 Mac",
+      "install.title": "安装说明",
+      "install.step1": "解压 zip，将 <code>BlueMate.app</code> 拖入「应用程序」文件夹。",
+      "install.step2": "首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>。",
+      "install.step3": "连接与开关设备依赖 <code>blueutil</code>：<code>brew install blueutil</code>。",
+      "install.step4": "在设置里打开「登录时自动启动」。之后的版本在「设置 → 软件更新」一键检查并自动安装。",
+      "install.note": "应用为 ad-hoc 签名，每次更新后首次操作蓝牙时，系统可能再次询问权限，点「允许」即可。也可以前往 <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a> 手动下载任意版本。",
+
+      "contribute.eyebrow": "04 — 一起玩",
+      "contribute.title": "欢迎 PR 更多产品动画。",
+      "contribute.lede": "目前内置 AirPods、AirPods Pro、AirPods Max 与 HUAWEI FreeClip 的 61 帧开盖动画，另有 FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 的静态配图。有新耳机的素材？欢迎提交 PR。",
+      "contribute.step1Title": "准备 61 帧序列",
+      "contribute.step1Body": "透明背景 PNG，360×360，命名 <code>00.png</code> 到 <code>60.png</code>，放入 <code>Resources/Headphones/&lt;product&gt;/</code>。两张静态图（<code>.png</code>）同样欢迎。",
+      "contribute.step2Title": "登记型号",
+      "contribute.step2Body": "在 <code>Sources/BlueMate/Views/HeadphoneArt.swift</code> 的 <code>Headphone</code> 枚举里加一个 case，并在 <code>match</code> 里补上设备名称关键词。",
+      "contribute.step3Title": "跑测试并提交 PR",
+      "contribute.step3Body": "<code>swift test</code> 会校验每款产品的帧数与尺寸。PR 里写清产品型号与素材来源；没有代码也可以直接在 Issue 里上传素材。",
+      "contribute.pr": "发起 Pull Request",
+      "contribute.issue": "在 Issue 提供素材",
+
+      "star.eyebrow": "05 — 如果它好用",
+      "star.title": "在 GitHub 点个 Star。",
+      "star.lede": "点一下 Star，让更多用 Mac 的人看见这个小工具。",
+
+      "footer.linksAria": "页脚链接",
+      "footer.changelog": "更新日志",
+      "footer.disclaimer": "Apple AirPods、HUAWEI FreeClip、Beats 等产品图与模型渲染序列的权利归原权利人，仅用于产品功能展示，不随 MIT 协议授权。应用通过 GitHub Releases 分发与更新。"
+    },
+    en: {
+      "meta.title": "BlueMate · Bluetooth Manager in the Menu Bar",
+      "meta.description": "BlueMate is a native macOS menu bar Bluetooth manager. Connect or disconnect devices in one click, see a 61-frame lid-opening animation and battery card on connect, restart Bluetooth, and take over the system Bluetooth icon. Free and open source, for Intel and Apple Silicon.",
+      "meta.ogDescription": "Native macOS menu bar Bluetooth manager: one-click connect and disconnect, lid-opening connection popup, restart Bluetooth, and take over the system Bluetooth icon.",
+      "meta.latest": "Latest {version}",
+
+      "nav.home": "BlueMate home",
+      "nav.label": "Page navigation",
+      "nav.features": "Features",
+      "nav.shots": "Screenshots",
+      "nav.download": "Download",
+      "nav.contribute": "Contribute Animations",
+      "nav.lang": "Switch language",
+      "nav.star": "Star BlueMate on GitHub",
+
+      "hero.eyebrow": "Bluetooth manager for the macOS menu bar",
+      "hero.title": "Your menu bar<br>Bluetooth manager.",
+      "hero.lede": "One-click connect and disconnect, with battery levels at a glance. The moment a device connects, a lid-opening animation card pops up — a little ritual for AirPods, and a neat fix for “connected but no sound”.",
+      "hero.dlArm": "Download for Apple Silicon",
+      "hero.dlArmSub": "Apple Silicon · M series",
+      "hero.dlIntel": "Download for Intel",
+      "hero.dlIntelSub": "x86_64 · Older Macs",
+      "hero.recommended": "Recommended",
+      "hero.metaOs": "macOS 13 or later",
+
+      "demo.productsAria": "Choose product",
+      "demo.stylesAria": "Popup style",
+      "demo.styleCard": "Card",
+      "demo.styleCompact": "Capsule",
+      "demo.themesAria": "Appearance",
+      "demo.themeLight": "Light",
+      "demo.themeDark": "Dark",
+      "demo.replay": "Replay",
+      "demo.hint": "Same 61-frame sequence as the app · 1.14s lid opening · 4s on screen",
+      "demo.popupStatus": "Connected",
+      "demo.popupAria": "Connection popup preview: {product} connected",
+      "demo.loading": "Loading {product} animation…",
+      "demo.loadError": "Failed to load animation. Click Replay to retry.",
+      "battery.left": "L",
+      "battery.right": "R",
+      "battery.case": "C",
+
+      "features.eyebrow": "01 — Features",
+      "features.title": "A tiny utility for every Bluetooth connection.",
+      "feature1.title": "Device List",
+      "feature1.body": "Connected and disconnected devices are grouped with one-click connect or disconnect. Audio devices show “Music & Calls”, “Music Playback”, or “Voice Calls” based on system info, and warn you to reconnect when A2DP is missing.",
+      "feature2.title": "Connection Popup",
+      "feature2.body": "When a device connects, a 61-frame lid-opening card appears for 4 seconds with battery levels from the system, queuing multiple devices one by one. Switch to the top-right capsule or turn it off in Settings.",
+      "feature3.title": "Restart Bluetooth",
+      "feature3.body": "Ends a stuck bluetoothd in one click, waits for the system to relaunch it, then reconnects previous devices — a neat fix for “connected but no sound”.",
+      "feature4.title": "Bluetooth Toggle",
+      "feature4.body": "Toggle Bluetooth right from the menu bar, with a confirmation prompt before turning it off. Disconnecting keyboards, mice, and other input devices also asks first to prevent accidents.",
+      "feature5.title": "Take Over the Icon Slot",
+      "feature5.body": "A custom-drawn Bluetooth rune matches the system icon’s shape and size and takes over its original menu bar slot. You can also hide or restore the system Bluetooth icon in one click.",
+      "feature6.title": "Auto Update",
+      "feature6.body": "Settings shows the current version and checks GitHub Releases in one click. It downloads the package for your chip, replaces the app, and relaunches — all without leaving the app.",
+
+      "shots.eyebrow": "02 — Screenshots",
+      "shots.title": "Light and dark, both at home in the system.",
+      "shots.lede": "macOS 26 uses Liquid Glass; older systems fall back to native materials. Appearance follows the system by default, or can be fixed to light or dark in Settings.",
+      "shots.devicesLightAlt": "BlueMate device list in light appearance: connected AirPods Pro and Magic Keyboard, with disconnected devices below",
+      "shots.devicesLightCaption": "Device List · Light",
+      "shots.devicesDarkAlt": "BlueMate device list in dark appearance",
+      "shots.devicesDarkCaption": "Device List · Dark",
+      "shots.settingsLightAlt": "BlueMate settings page in light appearance: appearance, connection popup, login item, troubleshooting, and software update",
+      "shots.settingsLightCaption": "Settings & Update · Light",
+      "shots.settingsDarkAlt": "BlueMate settings page in dark appearance",
+      "shots.settingsDarkCaption": "Settings & Update · Dark",
+
+      "download.eyebrow": "03 — Download",
+      "download.title": "Pick your chip and download.",
+      "download.lede": "macOS 13 or later · Both packages are native builds, completely free and open source.",
+      "dl.armNote": "For M1 / M2 / M3 / M4 Macs",
+      "dl.intelNote": "For older x86_64 Macs",
+      "install.title": "Installation",
+      "install.step1": "Unzip the archive and drag <code>BlueMate.app</code> into the Applications folder.",
+      "install.step2": "If macOS says the developer cannot be verified on first launch: right-click BlueMate and choose Open, or run <code>xattr -dr com.apple.quarantine /Applications/BlueMate.app</code>.",
+      "install.step3": "Connecting devices and toggling Bluetooth requires <code>blueutil</code>: <code>brew install blueutil</code>.",
+      "install.step4": "Turn on “Launch at Login” in Settings. Future versions can be checked and installed in one click via Settings → Software Update.",
+      "install.note": "The app is ad-hoc signed, so macOS may ask for Bluetooth permission again after each update — just click Allow. You can also download any version manually from <a href=\"https://github.com/LeoonLiang/BlueMate/releases\">GitHub Releases</a>.",
+
+      "contribute.eyebrow": "04 — Join In",
+      "contribute.title": "PRs for more product animations welcome.",
+      "contribute.lede": "Built in are 61-frame lid-opening animations for AirPods, AirPods Pro, AirPods Max, and HUAWEI FreeClip, plus static artwork for FreeClip 2, FreeBuds Pro 5, Beats Studio Pro, and Powerbeats Pro 2. Got assets for another pair? PRs welcome.",
+      "contribute.step1Title": "Prepare a 61-frame sequence",
+      "contribute.step1Body": "Transparent PNGs, 360×360, named <code>00.png</code> through <code>60.png</code>, placed in <code>Resources/Headphones/&lt;product&gt;/</code>. Up to two static images (<code>.png</code>) are welcome too.",
+      "contribute.step2Title": "Register the model",
+      "contribute.step2Body": "Add a case to the <code>Headphone</code> enum in <code>Sources/BlueMate/Views/HeadphoneArt.swift</code> and add name keywords in <code>match</code>.",
+      "contribute.step3Title": "Run tests and open a PR",
+      "contribute.step3Body": "<code>swift test</code> checks each product’s frame count and dimensions. Describe the model and asset source in the PR; or just upload assets in an Issue without code.",
+      "contribute.pr": "Open a Pull Request",
+      "contribute.issue": "Share Assets in an Issue",
+
+      "star.eyebrow": "05 — If It Helps",
+      "star.title": "Star it on GitHub.",
+      "star.lede": "One click helps more Mac users discover this little tool.",
+
+      "footer.linksAria": "Footer links",
+      "footer.changelog": "Changelog",
+      "footer.disclaimer": "Apple AirPods, HUAWEI FreeClip, Beats, and other product images and rendered sequences remain the property of their respective owners. They are shown only to demonstrate product features and are not covered by the MIT License. The app is distributed and updated via GitHub Releases."
+    }
+  };
+
+  function detectLang() {
+    try {
+      const saved = localStorage.getItem(LANG_KEY);
+      if (saved === "zh" || saved === "en") return saved;
+    } catch (e) { /* ignore */ }
+    const languages = navigator.languages && navigator.languages.length
+      ? navigator.languages
+      : [navigator.language || "en"];
+    return String(languages[0]).toLowerCase().startsWith("zh") ? "zh" : "en";
+  }
+
+  let currentLang = detectLang();
+  let latestRelease = null;
+  let onLanguageChange = null;
+
+  function t(key, vars) {
+    const table = I18N[currentLang] || I18N.zh;
+    let value = table[key] !== undefined ? table[key] : (I18N.zh[key] !== undefined ? I18N.zh[key] : key);
+    if (vars) {
+      for (const name of Object.keys(vars)) {
+        value = value.split(`{${name}}`).join(vars[name]);
+      }
+    }
+    return value;
+  }
+
+  function renderVersion() {
+    const version = latestRelease
+      ? `${latestRelease.tag}${latestRelease.date ? ` · ${latestRelease.date}` : ""}`
+      : FALLBACK_VERSION;
+    const label = t("meta.latest", { version });
+    document.querySelectorAll("[data-version]").forEach((el) => { el.textContent = label; });
+  }
+
+  function applyLanguage(lang) {
+    currentLang = lang === "zh" ? "zh" : "en";
+    document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      el.textContent = t(el.dataset.i18n);
+    });
+    document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+      el.innerHTML = t(el.dataset.i18nHtml);
+    });
+    document.querySelectorAll("[data-i18n-attr]").forEach((el) => {
+      el.dataset.i18nAttr.split(",").forEach((pair) => {
+        const idx = pair.indexOf(":");
+        if (idx < 1) return;
+        el.setAttribute(pair.slice(0, idx).trim(), t(pair.slice(idx + 1).trim()));
+      });
+    });
+    document.querySelectorAll("[data-lang]").forEach((btn) => {
+      btn.setAttribute("aria-pressed", String(btn.dataset.lang === currentLang));
+    });
+    renderVersion();
+  }
+
+  applyLanguage(currentLang);
+
+  document.querySelectorAll("[data-lang]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const lang = btn.dataset.lang;
+      if (lang === currentLang) return;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignore */ }
+      applyLanguage(lang);
+      if (onLanguageChange) onLanguageChange();
+    });
+  });
+
   /* ---------- GitHub data: stars / latest release ---------- */
 
   const REPO = "LeoonLiang/BlueMate";
@@ -30,8 +308,8 @@
     const date = published && !Number.isNaN(published.getTime())
       ? `${published.getFullYear()}-${String(published.getMonth() + 1).padStart(2, "0")}-${String(published.getDate()).padStart(2, "0")}`
       : "";
-    const label = `最新版 ${release.tag_name}${date ? ` · ${date}` : ""}`;
-    document.querySelectorAll("[data-version]").forEach((el) => { el.textContent = label; });
+    latestRelease = { tag: release.tag_name, date };
+    renderVersion();
     for (const [arch, name] of Object.entries(ASSETS)) {
       const asset = (release.assets || []).find((a) => a.name === name);
       if (!asset || !asset.browser_download_url) continue;
@@ -77,8 +355,8 @@
   const GAP = 1100;            // ms: pause before looping
 
   const PRODUCTS = {
-    "airpods-pro": { title: "AirPods Pro", battery: [["左", 82], ["右", 79], ["盒", 65]] },
-    "airpods-mid": { title: "AirPods", battery: [["左", 82], ["右", 79], ["盒", 65]] },
+    "airpods-pro": { title: "AirPods Pro", battery: [["left", 82], ["right", 79], ["case", 65]] },
+    "airpods-mid": { title: "AirPods", battery: [["left", 82], ["right", 79], ["case", 65]] },
     "airpods-max-midnight": { title: "AirPods Max", battery: [["", 82]] },
     "clip": { title: "HUAWEI FreeClip", battery: [["", 82]] }
   };
@@ -94,7 +372,7 @@
 
   function batteryHTML(items) {
     return items.map(([label, pct]) => (
-      `<span class="batt">${label ? `<span class="lvl">${label}</span>` : ""}<span class="pct">${pct}%</span>${batteryIcon(pct)}</span>`
+      `<span class="batt">${label ? `<span class="lvl">${t(`battery.${label}`)}</span>` : ""}<span class="pct">${pct}%</span>${batteryIcon(pct)}</span>`
     )).join("");
   }
 
@@ -172,7 +450,7 @@
         const img = new Image();
         img.decoding = "async";
         img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error(`无法加载 ${id} 动画帧`));
+        img.onerror = () => reject(new Error(`Failed to load ${id} animation frames`));
         img.src = `assets/frames/${id}.webp`;
       }));
     }
@@ -184,12 +462,12 @@
     const el = document.createElement("div");
     el.className = `popup popup-${state.style}`;
     el.setAttribute("role", "img");
-    el.setAttribute("aria-label", `连接弹窗预览：${product.title} 已连接`);
+    el.setAttribute("aria-label", t("demo.popupAria", { product: product.title }));
     if (state.style === "card") {
       el.innerHTML = `
         <span class="popup-close" aria-hidden="true">${ICON_CLOSE}</span>
         <div class="popup-title">${product.title}</div>
-        <div class="popup-status">${ICON_CHECK}<span>已连接</span></div>
+        <div class="popup-status">${ICON_CHECK}<span>${t("demo.popupStatus")}</span></div>
         <canvas class="popup-art" width="360" height="360"></canvas>
         <div class="popup-batteries">${batteryHTML(product.battery)}</div>`;
     } else {
@@ -278,14 +556,14 @@
     }
     if (!img) {
       // 切换产品期间先停掉旧动画并显示加载状态，避免旧序列继续播放
-      showLoading(`正在加载 ${product.title} 动画…`);
+      showLoading(t("demo.loading", { product: product.title }));
       try {
         img = await loadSprite(state.product);
       } catch (e) {
         if (token === applyToken) {
           sprites.delete(state.product);
           loadingEl.classList.add("is-error");
-          loadingText.textContent = "动画加载失败，点「重播」重试";
+          loadingText.textContent = t("demo.loadError");
         }
         return;
       }
@@ -354,6 +632,10 @@
   if (reduceMotion.addEventListener) {
     reduceMotion.addEventListener("change", () => { if (sprite) restart(); });
   }
+
+  onLanguageChange = () => {
+    if (popup || loadingShown) applyState();
+  };
 
   applyState();
 })();

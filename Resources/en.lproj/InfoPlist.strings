@@ -1,0 +1,3 @@
+"CFBundleDisplayName" = "BlueMate";
+"NSBluetoothAlwaysUsageDescription" = "BlueMate needs Bluetooth access to show connection alerts, connect or disconnect paired devices, and toggle Bluetooth.";
+"NSBluetoothPeripheralUsageDescription" = "BlueMate needs Bluetooth access to show connection alerts, connect or disconnect paired devices, and toggle Bluetooth.";

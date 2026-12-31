@@ -3,6 +3,16 @@ import AppKit
 @testable import BlueMate
 
 final class ConnectionTests: XCTestCase {
+    override func setUp() {
+        super.setUp()
+        L10n.language = .zh
+    }
+
+    override func tearDown() {
+        L10n.language = .system
+        super.tearDown()
+    }
+
     func testOnlyNewConnectionsAndReconnects() {
         var tracker = ConnectionTracker()
         XCTAssertEqual(tracker.update(["A"]), [])
@@ -74,5 +84,32 @@ final class ConnectionTests: XCTestCase {
         XCTAssertNil(Theme.system.appearance)
         XCTAssertEqual(Theme.light.appearance?.name, .aqua)
         XCTAssertEqual(Theme.dark.appearance?.name, .darkAqua)
+    }
+
+    func testLanguageResolutionAndEnglishStrings() {
+        XCTAssertEqual(AppLanguage.zh.resolved, "zh")
+        XCTAssertEqual(AppLanguage.en.resolved, "en")
+        XCTAssertTrue(["zh", "en"].contains(AppLanguage.system.resolved))
+
+        L10n.language = .en
+        XCTAssertEqual(L10n.tr("蓝牙"), "BlueMate")
+        XCTAssertEqual(L10n.tr("蓝牙开关"), "Bluetooth")
+        XCTAssertEqual(Theme.system.title, "System")
+        XCTAssertEqual(PopupStyle.compact.title, "Top-Right Capsule")
+        XCTAssertEqual(L10n.trf("版本 %@（%@）", "1.0.1", "2"), "Version 1.0.1 (2)")
+        XCTAssertEqual(L10n.trf("正在下载 %d%%", 42), "Downloading 42%")
+        XCTAssertEqual(L10n.trf("断开「%@」？", "AirPods"), "Disconnect “AirPods”?")
+
+        var device = BTDevice(address: "A", name: "Pods", connected: true, minorType: "Headphones",
+                              services: ["A2DP", "HFP"])
+        XCTAssertEqual(device.detailText, "Music & Calls")
+        device.services = ["A2DP"]
+        XCTAssertEqual(device.detailText, "Music Playback")
+        device.minorType = "Keyboard"
+        XCTAssertEqual(device.detailText, "Keyboard")
+
+        L10n.language = .zh
+        XCTAssertEqual(Theme.system.title, "跟随系统")
+        XCTAssertEqual(device.detailText, "键盘")
     }
 }

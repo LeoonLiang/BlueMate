@@ -50,7 +50,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         if let button = item.button {
             button.image = BlueMateIcon.make()
             button.imagePosition = .imageOnly
-            button.toolTip = "蓝牙管家"
+            button.toolTip = L10n.tr("蓝牙管家")
             button.target = self
             button.action = #selector(togglePopover(_:))
         }

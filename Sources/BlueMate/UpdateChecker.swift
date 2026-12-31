@@ -14,14 +14,14 @@ enum UpdateError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .invalidTag(let tag): return "更新标签格式无效：\(tag)"
-        case .missingAsset(let name): return "该版本没有适用于当前芯片的安装包（\(name)）"
-        case .badResponse: return "GitHub 返回了无法识别的数据"
-        case .http(let status): return "下载失败（HTTP \(status)）"
-        case .unexpectedArchive: return "更新包内容不完整"
-        case .versionMismatch(let expected, let actual): return "更新包版本不符：期望 \(expected)，实际 \(actual)"
-        case .notRunningFromApp: return "请先把 BlueMate 放进「应用程序」文件夹再更新"
-        case .installFailed(let reason): return "替换应用失败：\(reason)"
+        case .invalidTag(let tag): return L10n.trf("更新标签格式无效：%@", tag)
+        case .missingAsset(let name): return L10n.trf("该版本没有适用于当前芯片的安装包（%@）", name)
+        case .badResponse: return L10n.tr("GitHub 返回了无法识别的数据")
+        case .http(let status): return L10n.trf("下载失败（HTTP %d）", status)
+        case .unexpectedArchive: return L10n.tr("更新包内容不完整")
+        case .versionMismatch(let expected, let actual): return L10n.trf("更新包版本不符：期望 %@，实际 %@", expected, actual)
+        case .notRunningFromApp: return L10n.tr("请先把 BlueMate 放进「应用程序」文件夹再更新")
+        case .installFailed(let reason): return L10n.trf("替换应用失败：%@", reason)
         }
     }
 }
@@ -276,7 +276,7 @@ final class UpdateController: ObservableObject {
                 do {
                     try await GitHubUpdate.relaunch(at: appURL)
                 } catch {
-                    state = .failed("更新已安装，请手动重新打开 BlueMate")
+                    state = .failed(L10n.tr("更新已安装，请手动重新打开 BlueMate"))
                 }
             } catch {
                 state = .failed(error.localizedDescription)

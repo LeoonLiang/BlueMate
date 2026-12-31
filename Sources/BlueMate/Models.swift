@@ -28,14 +28,14 @@ struct BTDevice: Identifiable, Hashable {
 
     var typeLabel: String {
         let t = (minorType ?? "").lowercased()
-        if t.contains("headphone") || t.contains("headset") || t.contains("earbud") { return "耳机" }
-        if t.contains("speaker") { return "音箱" }
-        if t.contains("keyboard") { return "键盘" }
-        if t.contains("trackpad") { return "触控板" }
-        if t.contains("mouse") { return "鼠标" }
-        if t.contains("phone") { return "手机" }
-        if t.contains("computer") || t.contains("laptop") { return "电脑" }
-        return "蓝牙设备"
+        if t.contains("headphone") || t.contains("headset") || t.contains("earbud") { return L10n.tr("耳机") }
+        if t.contains("speaker") { return L10n.tr("音箱") }
+        if t.contains("keyboard") { return L10n.tr("键盘") }
+        if t.contains("trackpad") { return L10n.tr("触控板") }
+        if t.contains("mouse") { return L10n.tr("鼠标") }
+        if t.contains("phone") { return L10n.tr("手机") }
+        if t.contains("computer") || t.contains("laptop") { return L10n.tr("电脑") }
+        return L10n.tr("蓝牙设备")
     }
 
     var iconName: String {
@@ -59,9 +59,9 @@ struct BTDevice: Identifiable, Hashable {
     var detailText: String {
         guard connected, isAudioDevice else { return typeLabel }
         switch (hasA2DP, services.contains("HFP")) {
-        case (true, true): return "音乐和通话"
-        case (true, false): return "音乐播放"
-        case (false, true): return "语音通话"
+        case (true, true): return L10n.tr("音乐和通话")
+        case (true, false): return L10n.tr("音乐播放")
+        case (false, true): return L10n.tr("语音通话")
         case (false, false): return typeLabel
         }
     }
@@ -98,6 +98,8 @@ struct ConnectionTracker {
 enum Theme: String, CaseIterable {
     case system = "跟随系统", light = "浅色", dark = "深色"
 
+    var title: String { L10n.tr(rawValue) }
+
     var appearance: NSAppearance? {
         switch self {
         case .system: return nil
@@ -109,4 +111,6 @@ enum Theme: String, CaseIterable {
 
 enum PopupStyle: String, CaseIterable {
     case card = "居中卡片", compact = "右上角胶囊", off = "关闭"
+
+    var title: String { L10n.tr(rawValue) }
 }

@@ -27,6 +27,12 @@ final class AppModel: ObservableObject {
             onThemeChange?(theme)
         }
     }
+    @Published var language = AppLanguage(rawValue: UserDefaults.standard.string(forKey: "language") ?? "") ?? .system {
+        didSet {
+            UserDefaults.standard.set(language.rawValue, forKey: "language")
+            L10n.language = language
+        }
+    }
     @Published var popupStyle = PopupStyle(rawValue: UserDefaults.standard.string(forKey: "popupStyle") ?? "") ?? .card {
         didSet {
             UserDefaults.standard.set(popupStyle.rawValue, forKey: "popupStyle")
@@ -46,6 +52,7 @@ final class AppModel: ObservableObject {
     private var updaterObserver: AnyCancellable?
 
     init() {
+        L10n.language = language
         blueutilAvailable = BluetoothService.blueutilPath != nil
         updaterObserver = updater.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
@@ -63,7 +70,7 @@ final class AppModel: ObservableObject {
             try LoginAction.setEnabled(enabled)
         } catch {
             if SMAppService.mainApp.status != .requiresApproval {
-                showBanner("无法更改登录项。\(error.localizedDescription)", isError: true)
+                showBanner(L10n.trf("无法更改登录项。%@", error.localizedDescription), isError: true)
             }
         }
         refreshLoginStatus()
@@ -125,14 +132,14 @@ final class AppModel: ObservableObject {
         guard !restarting else { return }
         restarting = true
         let previouslyConnected = devices.filter(\.connected).map(\.address)
-        showBanner("等待管理员授权…", isError: false)
+        showBanner(L10n.tr("等待管理员授权…"), isError: false)
         Task {
             defer { restarting = false }
             do {
                 try await Task.detached(priority: .userInitiated) {
                     try BluetoothService.restartDaemonSync()
                 }.value
-                showBanner("蓝牙已重启，等待设备回连…", isError: false)
+                showBanner(L10n.tr("蓝牙已重启，等待设备回连…"), isError: false)
                 try? await Task.sleep(nanoseconds: 3_500_000_000)
                 if let blueutil = BluetoothService.blueutilPath {
                     for address in previouslyConnected {
@@ -143,7 +150,7 @@ final class AppModel: ObservableObject {
                 }
                 try? await Task.sleep(nanoseconds: 2_500_000_000)
                 refresh()
-                showBanner("蓝牙已重启完成", isError: false)
+                showBanner(L10n.tr("蓝牙已重启完成"), isError: false)
             } catch {
                 showBanner(error.localizedDescription, isError: true)
             }
@@ -161,7 +168,7 @@ final class AppModel: ObservableObject {
                 }.value
                 try? await Task.sleep(nanoseconds: 1_000_000_000)
                 refresh()
-                showBanner(on ? "蓝牙已开启" : "蓝牙已关闭", isError: false)
+                showBanner(L10n.tr(on ? "蓝牙已开启" : "蓝牙已关闭"), isError: false)
             } catch {
                 showBanner(error.localizedDescription, isError: true)
                 refresh()
@@ -178,7 +185,7 @@ final class AppModel: ObservableObject {
                 }.value
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 refresh()
-                showBanner(target ? "已恢复显示系统蓝牙图标" : "已隐藏系统蓝牙图标，由蓝牙管家接管该位置", isError: false)
+                showBanner(L10n.tr(target ? "已恢复显示系统蓝牙图标" : "已隐藏系统蓝牙图标，由蓝牙管家接管该位置"), isError: false)
             } catch {
                 showBanner(error.localizedDescription, isError: true)
                 refresh()
