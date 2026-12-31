@@ -1,0 +1,86 @@
+import SwiftUI
+import XCTest
+@testable import BlueMate
+
+final class LayoutTests: XCTestCase {
+    @MainActor func testPopupQueueAndDisconnect() throws {
+        _ = NSApplication.shared
+        guard NSScreen.main != nil else { throw XCTSkip("No display") }
+        let popup = ConnectionPopup()
+        defer { popup.clear() }
+        let first = BTDevice(address: "A", name: "测试耳机", connected: true, minorType: "Headphones", services: [])
+        let second = BTDevice(address: "B", name: "测试键盘", connected: true, minorType: "Keyboard", services: [])
+        let existing = NSApp.windows
+        popup.update([first, second], added: ["A","B"], style: .compact)
+        let panel = try XCTUnwrap(NSApp.windows.first { !existing.contains($0) && $0 is NSPanel && $0.isVisible })
+        XCTAssertTrue(panel.styleMask.contains(.nonactivatingPanel))
+        XCTAssertEqual(panel.frame.size, CGSize(width: 342, height: 78))
+        let host = panel.contentView
+        var charged = first
+        charged.batteries = [try XCTUnwrap(Battery("", "84%"))]
+        popup.update([charged, second], added: [], style: .compact)
+        XCTAssertTrue(panel.contentView === host, "Battery changes must not restart the animation")
+        popup.update([second], added: [], style: .compact)
+        XCTAssertFalse(panel.isVisible)
+        let next = try XCTUnwrap(NSApp.windows.first { !existing.contains($0) && $0 is NSPanel && $0.isVisible })
+        popup.update([], added: [], style: .compact)
+        XCTAssertFalse(next.isVisible)
+    }
+
+    @MainActor func testAnimatedPresentation() async throws {
+        _ = NSApplication.shared
+        guard NSScreen.main != nil else { throw XCTSkip("No display") }
+        let existing = NSApp.windows
+        let popup = ConnectionPopup()
+        defer { popup.clear() }
+        popup.preview(style: .card, name: "HUAWEI FreeClip")
+        let panel = try XCTUnwrap(NSApp.windows.first { !existing.contains($0) && $0 is NSPanel && $0.isVisible })
+        func productLayer(_ layer: CALayer) -> CALayer? {
+            if layer.animation(forKey: "opening") != nil { return layer }
+            return layer.sublayers?.compactMap(productLayer).first
+        }
+        try await Task.sleep(for: .milliseconds(650))
+        if !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {
+            let root = try XCTUnwrap(panel.contentView?.layer)
+            let art = try XCTUnwrap(productLayer(root))
+            XCTAssertGreaterThan(art.bounds.width, 120)
+            XCTAssertNotNil(art.contents)
+            XCTAssertEqual((art.animation(forKey: "opening") as? CAKeyframeAnimation)?.values?.count, 61)
+        }
+        try await Task.sleep(for: .seconds(3.9))
+        XCTAssertFalse(panel.isVisible)
+    }
+
+    @MainActor func testLayouts() throws {
+        _ = NSApplication.shared
+        let model = AppModel()
+        model.blueutilAvailable = true
+        let pods = BTDevice(address: "01", name: "AirPods Pro", connected: true, minorType: "Headphones", services: ["A2DP","HFP","AVRCP"], batteries: [Battery("左","82"),Battery("右","79"),Battery("盒","65")].compactMap { $0 })
+        model.devices = [pods,
+            BTDevice(address: "02", name: "Magic Keyboard", connected: true, minorType: "Keyboard", services: ["HID"]),
+            BTDevice(address: "03", name: "Leon 的 AirPods Max（办公室专用耳机）", connected: false, minorType: "Headphones", services: []),
+            BTDevice(address: "04", name: "iPhone", connected: false, minorType: "Phone", services: []),
+            BTDevice(address: "05", name: "Magic Mouse", connected: false, minorType: "Mouse", services: [])]
+        for dark in [true, false] {
+            let main = ContentView().environmentObject(model)
+            try render(main, "devices", 344, 432, dark)
+            try render(PreferencesView().environmentObject(model).frame(width: 316, height: 440), "settings", 316, 440, dark)
+            try render(ConnectionView(device: pods, compact: false, preview: false, close: {}), "card", 338, 318, dark)
+            try render(ConnectionView(device: pods, compact: true, preview: false, close: {}), "compact", 342, 78, dark)
+        }
+    }
+
+    @MainActor private func render<V: View>(_ view: V, _ name: String, _ width: CGFloat, _ height: CGFloat, _ dark: Bool) throws {
+        let host = NSHostingView(rootView: view)
+        let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: width, height: height), styleMask: .borderless, backing: .buffered, defer: false)
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.contentView = host
+        host.layoutSubtreeIfNeeded()
+        XCTAssertEqual(host.fittingSize, NSSize(width: width, height: height), name)
+        if let directory = ProcessInfo.processInfo.environment["BLUEMATE_RENDER_DIR"] {
+            let rep = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: rep)
+            try rep.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: directory + "/\(name)-\(dark).png"))
+        }
+    }
+}

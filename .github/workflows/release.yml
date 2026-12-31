@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-26
+            asset: BlueMate-Apple-Silicon.zip
+          - arch: x86_64
+            runner: macos-26-intel
+            asset: BlueMate-Intel.zip
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify tag matches Info.plist
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PLIST=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" Resources/Info.plist)
+          if [ "$VERSION" != "$PLIST" ]; then
+            echo "tag ${GITHUB_REF_NAME} 与 Info.plist ${PLIST} 不一致，请用 ./scripts/release.sh 发版" >&2
+            exit 1
+          fi
+      - name: Build app
+        run: ./scripts/build-app.sh
+      - name: Verify architecture
+        run: |
+          BIN=dist/BlueMate.app/Contents/MacOS/BlueMate
+          lipo -archs "$BIN"
+          lipo -archs "$BIN" | grep -qw "${{ matrix.arch }}"
+      - name: Package
+        run: ditto -c -k --keepParent dist/BlueMate.app "${{ matrix.asset }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          merge-multiple: true
+      - name: Build release notes
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v ver="$VERSION" '
+            $0 ~ /^## \[/ { if (found) exit; if (index($0, "## [" ver "]") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md 缺少 ${GITHUB_REF_NAME} 段落" >&2
+            exit 1
+          fi
+          cat >> notes.md <<EOF
+
+          ## 下载
+
+          - Apple Silicon（M 系列）：[BlueMate-Apple-Silicon.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/BlueMate-Apple-Silicon.zip)
+          - Intel（x86_64）：[BlueMate-Intel.zip](https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/BlueMate-Intel.zip)
+
+          官网与安装说明：https://leoonliang.github.io/BlueMate/
+          EOF
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -lh artifacts
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" artifacts/*.zip --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "BlueMate $GITHUB_REF_NAME" --notes-file notes.md --latest
+          else
+            gh release create "$GITHUB_REF_NAME" artifacts/*.zip \
+              --title "BlueMate $GITHUB_REF_NAME" \
+              --notes-file notes.md \
+              --verify-tag \
+              --latest
+          fi

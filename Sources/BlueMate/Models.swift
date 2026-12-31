@@ -1,0 +1,112 @@
+import AppKit
+
+struct BTDevice: Identifiable, Hashable {
+    let address: String
+    var name: String
+    var connected: Bool
+    var minorType: String?
+    var services: [String]
+    var batteries: [Battery] = []
+
+    var id: String { address }
+
+    var hasA2DP: Bool { services.contains("A2DP") }
+
+    var isAudioDevice: Bool {
+        let t = (minorType ?? "").lowercased()
+        return t.contains("headphone") || t.contains("headset") || t.contains("speaker") || t.contains("earbud")
+    }
+
+    /// 服务列表缺失时，不能据此推断音频异常。
+    var a2dpMissingWarning: Bool { connected && isAudioDevice && !services.isEmpty && !hasA2DP }
+
+    var isHID: Bool {
+        if services.contains("HID") { return true }
+        let t = (minorType ?? "").lowercased()
+        return t.contains("keyboard") || t.contains("mouse") || t.contains("trackpad")
+    }
+
+    var typeLabel: String {
+        let t = (minorType ?? "").lowercased()
+        if t.contains("headphone") || t.contains("headset") || t.contains("earbud") { return "耳机" }
+        if t.contains("speaker") { return "音箱" }
+        if t.contains("keyboard") { return "键盘" }
+        if t.contains("trackpad") { return "触控板" }
+        if t.contains("mouse") { return "鼠标" }
+        if t.contains("phone") { return "手机" }
+        if t.contains("computer") || t.contains("laptop") { return "电脑" }
+        return "蓝牙设备"
+    }
+
+    var iconName: String {
+        let product = name.lowercased()
+        if product.contains("airpods max") { return "airpodsmax" }
+        if product.contains("airpods pro") { return "airpodspro" }
+        if product.contains("airpods") { return "airpods" }
+        if product.contains("trackpad") { return "rectangle" }
+        if product.contains("magic mouse") { return "magicmouse" }
+        if product.contains("magic keyboard") { return "keyboard" }
+        let t = (minorType ?? "").lowercased()
+        if t.contains("headphone") || t.contains("headset") || t.contains("earbud") { return "headphones" }
+        if t.contains("speaker") { return "hifispeaker.fill" }
+        if t.contains("keyboard") { return "keyboard" }
+        if t.contains("mouse") || t.contains("trackpad") { return "computermouse" }
+        if t.contains("phone") { return "iphone" }
+        if t.contains("computer") || t.contains("laptop") { return "laptopcomputer" }
+        return "dot.radiowaves.left.and.right"
+    }
+
+    var detailText: String {
+        guard connected, isAudioDevice else { return typeLabel }
+        switch (hasA2DP, services.contains("HFP")) {
+        case (true, true): return "音乐和通话"
+        case (true, false): return "音乐播放"
+        case (false, true): return "语音通话"
+        case (false, false): return typeLabel
+        }
+    }
+}
+
+struct ScanResult {
+    var powered: Bool
+    var devices: [BTDevice]
+    var errorMessage: String?
+}
+
+struct Battery: Hashable {
+    let label: String
+    let percent: Int
+
+    init?(_ label: String, _ raw: String?) {
+        guard let raw, let value = Int(raw.trimmingCharacters(in: CharacterSet(charactersIn: "% "))),
+              (0...100).contains(value) else { return nil }
+        self.label = label
+        percent = value
+    }
+}
+
+struct ConnectionTracker {
+    private var previous: Set<String>?
+
+    mutating func update(_ current: [String]) -> [String] {
+        defer { previous = Set(current) }
+        guard let previous else { return [] }
+        return current.filter { !previous.contains($0) }
+    }
+}
+
+enum Theme: String, CaseIterable {
+    case system = "跟随系统", light = "浅色", dark = "深色"
+
+    var appearance: NSAppearance? {
+        switch self {
+        case .system: return nil
+        case .light: return NSAppearance(named: .aqua)
+        case .dark: return NSAppearance(named: .darkAqua)
+        }
+    }
+}
+
+enum PopupStyle: String, CaseIterable {
+    case card = "居中卡片", compact = "顶部胶囊", off = "关闭"
+}

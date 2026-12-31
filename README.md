@@ -1,0 +1,151 @@
+# BlueMate · 蓝牙管家
+
+原生 macOS 菜单栏蓝牙管理工具：一键连接与断开设备，设备连上时弹出 61 帧开盖动画与电量卡片，还能重启蓝牙、接管系统蓝牙图标。零第三方依赖（SwiftUI + AppKit），完全免费开源。
+
+[![Star](https://img.shields.io/github/stars/LeoonLiang/BlueMate?style=for-the-badge&logo=github&label=Star&color=0a0a0a)](https://github.com/LeoonLiang/BlueMate/stargazers)
+[![Release](https://img.shields.io/github/v/release/LeoonLiang/BlueMate?style=for-the-badge&color=0a0a0a)](https://github.com/LeoonLiang/BlueMate/releases/latest)
+[![License](https://img.shields.io/github/license/LeoonLiang/BlueMate?style=for-the-badge&color=0a0a0a)](LICENSE)
+[![Platform](https://img.shields.io/badge/macOS-13%2B-0a0a0a?style=for-the-badge&logo=apple&logoColor=white)](https://leoonliang.github.io/BlueMate/)
+
+**[官网与在线动画演示](https://leoonliang.github.io/BlueMate/)** · [下载 Apple 芯片版](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip) · [下载 Intel 版](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip) · [更新日志](CHANGELOG.md) · [欢迎 PR 产品动画](#欢迎-pr-更多产品动画)
+
+[![在 GitHub 点个 Star](https://img.shields.io/badge/GitHub-Star%20BlueMate-0a0a0a?style=for-the-badge&logo=github)](https://github.com/LeoonLiang/BlueMate/stargazers)
+
+![BlueMate 蓝牙管家](site/assets/og.png)
+
+## 截图
+
+| 浅色 | 深色 |
+| --- | --- |
+| ![设备列表 · 浅色](site/assets/screenshots/devices-light.png) | ![设备列表 · 深色](site/assets/screenshots/devices-dark.png) |
+| ![设置与更新 · 浅色](site/assets/screenshots/settings-light.png) | ![设置与更新 · 深色](site/assets/screenshots/settings-dark.png) |
+
+## 下载与安装
+
+| 芯片 | 安装包 | 适用机型 |
+| --- | --- | --- |
+| Apple Silicon | [BlueMate-Apple-Silicon.zip](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Apple-Silicon.zip) | M1 / M2 / M3 / M4 系列 Mac |
+| Intel | [BlueMate-Intel.zip](https://github.com/LeoonLiang/BlueMate/releases/latest/download/BlueMate-Intel.zip) | x86_64 架构的旧款 Mac |
+
+1. 解压 zip，将 `BlueMate.app` 拖入「应用程序」文件夹。
+2. 首次打开若提示「未验证开发者」：在应用中右键点击 BlueMate 选择「打开」，或执行 `xattr -dr com.apple.quarantine /Applications/BlueMate.app`。
+3. 连接与开关设备依赖 [`blueutil`](https://github.com/toy/blueutil)：`brew install blueutil`。
+4. 在 BlueMate 设置里打开「登录时自动启动」。若 macOS 要求批准，点击「前往系统设置…」并允许 BlueMate。
+5. 之后的版本在「设置 → 软件更新」一键检查并自动安装。
+
+## 功能
+
+- **设备管理**：列出所有已配对设备，按连接状态分组；一键连接 / 断开；音频设备按系统提供的信息显示「音乐和通话」「音乐播放」或「语音通话」；右键复制地址、指定连接弹窗配图
+- **连接弹窗**：居中卡片或顶部胶囊，显示电量（左耳、右耳、充电盒）与 61 帧开盖动画，持续 4 秒，多台设备依次排队；设置里可按型号「预览」
+- **播放提醒**：已连接的音频设备有服务信息但缺少立体声播放协议时，提示「音乐可能无声，试试重新连接」。系统未返回服务信息时只显示设备类型
+- **重启蓝牙**：一键结束卡死的 `bluetoothd`（系统密码弹窗授权），等待系统拉起后自动重连之前的设备，专治「连上耳机没声音」
+- **蓝牙开关**：菜单栏直接开关蓝牙（关闭前确认）；断开键盘、鼠标等输入设备前同样二次确认
+- **接管系统蓝牙图标位**：
+  - 菜单栏图标为自绘蓝牙符文模板图（8.5×14.5pt，与系统蓝牙图标同形同尺寸）
+  - 设置页「系统蓝牙菜单栏图标」开关一键隐藏 / 恢复**系统**蓝牙菜单栏图标：`defaults -currentHost write com.apple.controlcenter Bluetooth -int 8`（8 = 仅控制中心，18 = 菜单栏 + 控制中心），实时生效
+  - 应用首次启动会在自身偏好里写入 `NSStatusItem Preferred Position BlueMate = 269`（对应系统蓝牙原来的槽位，WiFi 左侧）
+- **外观**：默认跟随系统，可固定浅色或深色；macOS 26 使用 Liquid Glass，旧系统使用原生材质。构建需要 Xcode 26 或更高版本
+- **软件更新**：设置页显示当前版本，一键从 GitHub Releases 检查更新，按芯片自动下载替换并重启
+- **弹窗自动收起**：点击菜单栏其他图标（Wi-Fi 等）或屏幕任意位置时，通过全局鼠标事件监听自动关闭面板
+
+### 外观和连接提醒
+
+连接弹窗默认使用居中卡片，可切换为顶部胶囊或关闭。点击「预览」可以按型号查看带示例电量的动画。设备列表中右键选择「连接弹窗配图」可以为改名的耳机手动指定型号，选择「自动识别」恢复按名称匹配。未匹配的设备使用系统符号。实际连接时只显示系统提供的电量，支持左右耳和充电盒。首次成功扫描只建立设备列表。
+
+开启提醒时，应用使用 IOBluetooth 监听连接事件，可能在启动时请求蓝牙权限。菜单面板关闭时每 45 秒补查一次，关闭提醒后停止后台监听和定期补查。面板打开时每 6 秒刷新。若系统未上报事件，提醒可能延迟，短暂连接可能漏报。打开系统「减弱动态效果」后使用静态展示。
+
+### 蓝牙权限（TCC）
+
+蓝牙管家通过子进程调用 `blueutil` 访问蓝牙，需要 Info.plist 里的 `NSBluetoothAlwaysUsageDescription`；首次监听或控制设备时可能弹出系统授权「BlueMate.app 想要使用蓝牙」，点**允许**即可（之后静默）。
+
+本项目为 ad-hoc 签名，每次安装或更新都会改变 cdhash，TCC 授权会失效，下次操作需再点一次允许（或到 系统设置 → 隐私与安全性 → 蓝牙 手动开启）。
+
+## 检查更新
+
+设置页「软件更新」卡片显示当前版本（`CFBundleShortVersionString` / `CFBundleVersion`），点击「检查更新」请求 `https://api.github.com/repos/LeoonLiang/BlueMate/releases/latest`：
+
+- 按数字比较三段版本号，只有远端更新时才提示「发现新版本」
+- 根据当前芯片选择安装包：Apple Silicon 取 `BlueMate-Apple-Silicon.zip`，Intel 取 `BlueMate-Intel.zip`；缺少对应安装包则拒绝更新
+- 点击「下载并更新」后下载安装包，`ditto` 解压并校验 `Info.plist` 版本号，再原子替换当前 `.app` 并重启应用；失败会保留旧版本并显示原因
+- 命令行自检：`dist/BlueMate.app/Contents/MacOS/BlueMate --check-update` 打印 `update=latest` 或 `update=available … url=…`
+
+## 欢迎 PR 更多产品动画
+
+目前内置 AirPods、AirPods Pro、AirPods Max、HUAWEI FreeClip 的 61 帧开盖动画，以及 FreeClip 2、FreeBuds Pro 5、Beats Studio Pro、Powerbeats Pro 2 的静态配图。有新耳机的素材，欢迎直接提 PR 或在 Issue 里上传：
+
+1. 准备 61 帧透明背景 PNG，360×360，命名 `00.png` … `60.png`，放入 `Resources/Headphones/<product>/`（两张以内的静态图直接放 `Resources/Headphones/<product>.png`）
+2. 在 [`Sources/BlueMate/Views/HeadphoneArt.swift`](Sources/BlueMate/Views/HeadphoneArt.swift) 的 `Headphone` 枚举里加一个 case，并在 `match` 里补上设备名称关键词；静态图记得在 `animated` 里排除
+3. 运行 `swift test`（会校验每款产品的帧数与尺寸），提交 PR 并写清产品型号与素材来源
+
+没有代码也可以：在 [Issues](https://github.com/LeoonLiang/BlueMate/issues/new) 里提供素材，或者到 [官网](https://leoonliang.github.io/BlueMate/) 看看效果。
+
+## 耳机素材
+
+- [Apple AirPods](https://www.apple.com/airpods/) 的 AirPods、AirPods Pro 和 Max 系列使用官网 AR 模型离线渲染的 61 帧序列，运行时通过 Core Animation 播放。每个系列共用一套外观
+- [华为 FreeClip](https://consumer.huawei.com/cn/headphones/freeclip/) 使用官网充电盒和两张不同角度的耳机图合成 61 帧动画，卡片和胶囊共用。原图保存在 `Artwork/FreeClip`，安装 Pillow 后可在项目根目录运行 `python3 scripts/render-freeclip.py` 重新生成。FreeClip 2 和 FreeBuds Pro 5 使用[华为耳机官网](https://consumer.huawei.com/en/headphones/)产品图
+- [Beats](https://www.beatsbydre.com/headphones) 的 Studio Pro 和 Powerbeats Pro 2 使用去背景的产品图
+- 素材随应用离线加载。厂商素材权利归原权利人，公开分发前请确认授权或替换素材
+
+## 构建
+
+```sh
+./scripts/build-app.sh          # 输出 dist/BlueMate.app（ad-hoc 签名）
+open dist/BlueMate.app          # 启动，菜单栏出现蓝牙符文图标
+```
+
+自检（不开界面，打印解析出的设备和连接状态）：
+
+```sh
+swift test
+swift build && .build/debug/BlueMate --selftest
+```
+
+## 发版
+
+版本记录维护在本地 `CHANGELOG.md` 与 `Resources/Info.plist`：
+
+1. 把本次改动写进 `CHANGELOG.md` 的 `[Unreleased]` 段落并提交
+2. 运行 `./scripts/release.sh 1.1.0`：脚本会把 `[Unreleased]` 固化为 `## [1.1.0] - 日期`、同步 `Info.plist` 版本号并递增构建号、提交 `release: v1.1.0` 并推送 tag
+3. 推送 `v*` 标签触发 [`.github/workflows/release.yml`](.github/workflows/release.yml)：在 `macos-26`（arm64）与 `macos-26-intel`（x86_64）上分别构建，校验 `lipo -archs`，打包为 `BlueMate-Apple-Silicon.zip` 与 `BlueMate-Intel.zip`，并把 `CHANGELOG.md` 中该版本的段落作为 Release 说明发布
+4. 推送 `main` 触发 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) 部署 `site/` 到 GitHub Pages；推送与 PR 触发 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) 运行 `swift test`
+
+## 依赖
+
+- macOS 13+
+- [`brew install blueutil`](https://github.com/toy/blueutil)（连接 / 断开 / 开关动作）
+- 构建需要 Xcode 26 或更高版本（Swift 5.9+ 工具链）
+
+## 结构
+
+```
+Sources/BlueMate/
+  BlueMateApp.swift        入口（--selftest / --check-update / --action；启动 NSApplication + AppDelegate）
+  AppDelegate.swift        NSStatusItem + NSPopover 管理、默认排序位置
+  BlueMateIcon.swift       自绘蓝牙符文模板图标
+  Models.swift             BTDevice / ScanResult
+  Shell.swift              外部命令执行（临时文件重定向，防 Pipe 阻塞）
+  BluetoothService.swift   system_profiler -json 解析、blueutil 动作、重启 bluetoothd、系统蓝牙图标显隐
+  AppModel.swift           设备列表、主题偏好和操作状态
+  ConnectionMonitor.swift  IOBluetooth 连接和断开事件
+  Preferences.swift        登录项与面板外观
+  UpdateChecker.swift      GitHubRelease 版本比较、下载、校验、替换与重启
+  Dialogs.swift            NSAlert 确认框
+  Views/
+    ContentView.swift      主面板和设置（含软件更新卡片）
+    DeviceListView.swift   设备分组和连接操作
+    ConnectionPopup.swift  连接卡片、胶囊和电量显示
+    HeadphoneArt.swift     产品素材、帧序列播放与型号匹配
+site/                      GitHub Pages 产品主页（index.html、assets/）
+scripts/
+  build-app.sh             本地构建 dist/BlueMate.app
+  release.sh               发版：固化 CHANGELOG、更新 Info.plist、打 tag 推送
+  render-freeclip.py       用 Pillow 重新生成 FreeClip 帧序列
+.github/workflows/         release.yml / pages.yml / ci.yml
+CHANGELOG.md               版本记录（Release 说明来源）
+```
+
+## 许可
+
+代码以 [MIT License](LICENSE) 开源。
+
+Apple AirPods、HUAWEI FreeClip、Beats 等产品图与模型渲染序列的权利归原权利人，随应用分发仅用于产品功能展示，不随 MIT 协议授权。
