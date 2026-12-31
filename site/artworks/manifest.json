@@ -71,36 +71,8 @@
       "columns": 8,
       "frameSize": 360,
       "frames": 61,
-      "size": 571232,
-      "sha256": "a43ef0c71403e53e6e8706e1769f2eb18e5a2d4ba7febaf423aed18c3e0ee7fc"
-    },
-    {
-      "id": "galaxy-buds3-pro",
-      "title": "Galaxy Buds3 Pro",
-      "keywords": [
-        "galaxybuds3pro"
-      ],
-      "animated": true,
-      "file": "galaxy-buds3-pro.webp",
-      "columns": 8,
-      "frameSize": 360,
-      "frames": 61,
-      "size": 689288,
-      "sha256": "81f17864799cd93a5de09bfd9a7ea9791f892ed9f6b27cddb37cbfb69e968316"
-    },
-    {
-      "id": "galaxy-buds3",
-      "title": "Galaxy Buds3",
-      "keywords": [
-        "galaxybuds3"
-      ],
-      "animated": true,
-      "file": "galaxy-buds3.webp",
-      "columns": 8,
-      "frameSize": 360,
-      "frames": 61,
-      "size": 648240,
-      "sha256": "83fdd46400e5b72ba7b3c0c64e06157a68375d0c4695dc02997de4dc66a9d1a5"
+      "size": 710668,
+      "sha256": "7ea33a452ae66e5139871c5a117a785a52130354e2bc0fc7c8a42750fd444250"
     },
     {
       "id": "vivo-tws-5-pro",
@@ -131,43 +103,18 @@
       "sha256": "13b970cdc9528cd888c4346e8a9a2c86917cff4176591681d30126ea87f87135"
     },
     {
-      "id": "xiaomi-buds-4-pro",
-      "title": "Xiaomi Buds 4 Pro",
+      "id": "oppo-enco-x4",
+      "title": "OPPO Enco X4",
       "keywords": [
-        "xiaomibuds4pro"
+        "oppoencox4"
       ],
       "animated": true,
-      "file": "xiaomi-buds-4-pro.webp",
+      "file": "oppo-enco-x4.webp",
       "columns": 8,
       "frameSize": 360,
       "frames": 61,
-      "size": 781640,
-      "sha256": "38d430c751ddbb9b7a175b5a61334b354bb25cedb2bc8285cf100d5f5f8e97ab"
-    },
-    {
-      "id": "oppo-enco-x2",
-      "title": "OPPO Enco X2",
-      "keywords": [
-        "oppoencox2"
-      ],
-      "animated": true,
-      "file": "oppo-enco-x2.webp",
-      "columns": 8,
-      "frameSize": 360,
-      "frames": 61,
-      "size": 615092,
-      "sha256": "fe5d64dd31e8163b8e4471869bc25c95703340f640cb51947e76159533f21934"
-    },
-    {
-      "id": "freebudspro5",
-      "title": "FreeBuds Pro 5",
-      "keywords": [
-        "freebudspro5"
-      ],
-      "animated": false,
-      "file": "freebudspro5.png",
-      "size": 45762,
-      "sha256": "c18d50fa2599ee1df096c17fa9c9746c3cf5e60ef4f150e5f7fc2563e8a12436"
+      "size": 742764,
+      "sha256": "1ca21f077f82d31f64a0d8343494939a6b380bdd32886369f62086c455527580"
     },
     {
       "id": "studio",
@@ -177,19 +124,8 @@
       ],
       "animated": false,
       "file": "studio.png",
-      "size": 105459,
-      "sha256": "5d97fa77aba5585d3efbce6c41387999feed6162d107cda2da3546a2bca8355d"
-    },
-    {
-      "id": "power",
-      "title": "Powerbeats Pro 2",
-      "keywords": [
-        "powerbeatspro2"
-      ],
-      "animated": false,
-      "file": "power.png",
-      "size": 72976,
-      "sha256": "08d9c42949551b5cca33982ca7164e946f367ebc8e102af68bed78a8c598d428"
+      "size": 95352,
+      "sha256": "e32558b6498a2ff20aa77375a13f8fcfcf4cb84d4d87e45750a4de5fbfeec7ec"
     }
   ]
 }

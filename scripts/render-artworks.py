@@ -1,9 +1,17 @@
-"""Render the extra 61-frame opening animations from Artwork/ into WebP sprites.
+"""Render the 61-frame opening animations from Artwork/ into WebP sprites.
 
-Each product composes official transparent product renders from Artwork/<name>/
-into 61 transparent 360x360 frames, packed into an 8-column, 2880x2880 WebP
-spritesheet at site/artworks/<id>.webp. Run from the repository root after
-installing Pillow: python3 scripts/render-artworks.py
+Each product composes transparent product renders / derived layers kept in
+Artwork/<name>/ into 61 transparent 360x360 frames, packed into an 8-column,
+2880x2880 WebP spritesheet at site/artworks/<id>.webp. Run from the repository
+root after installing Pillow: python3 scripts/render-artworks.py
+
+Sources:
+- Artwork/FreeClip2: HUAWEI FreeClip 2 empty open case and single clip earbud,
+  derived from the official rose-gold render (empty case and isolated earbud
+  regenerated / cut out, see commit history).
+- Artwork/OPPOEncoX4: empty open case reconstructed from the official flash.png
+  render, plus left/right earbuds cropped from the official audio2_v1.png render.
+- Artwork/vivoTWS5Pro and Artwork/HonorClipPro: official transparent renders.
 """
 import argparse
 import math
@@ -34,11 +42,6 @@ def smooth(x):
     return x * x * (3 - 2 * x)
 
 
-def ease_out(x):
-    x = clamp(x)
-    return 1 - (1 - x) ** 3
-
-
 def load(*parts):
     return Image.open(ARTWORK.joinpath(*parts)).convert("RGBA")
 
@@ -57,6 +60,8 @@ def paste_alpha(dst, src, x, y):
     dst.alpha_composite(crop, (left, top))
 
 
+# ---------- crossfade renderers (vivo TWS 5 Pro, HONOR Clip Pro) ----------
+
 def layer_from_trimmed(image, width, bottom=326):
     """Place an alpha-trimmed render centered at x=180 with its bottom at `bottom`."""
     image = trim(image)
@@ -64,17 +69,6 @@ def layer_from_trimmed(image, width, bottom=326):
     resized = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.LANCZOS)
     layer = Image.new("RGBA", (CANVAS, CANVAS))
     paste_alpha(layer, resized, ANCHOR_X - resized.width / 2, bottom * SCALE - resized.height)
-    return layer
-
-
-def layer_from_canvas(image, bbox, height, bottom=326):
-    """Place a shared-canvas render so bbox maps to height/bottom in the 360 frame."""
-    scale = height * SCALE / (bbox[3] - bbox[1])
-    resized = image.resize((round(image.width * scale), round(image.height * scale)), Image.Resampling.LANCZOS)
-    layer = Image.new("RGBA", (CANVAS, CANVAS))
-    ox = ANCHOR_X - (bbox[0] + bbox[2]) / 2 * scale
-    oy = bottom * SCALE - bbox[3] * scale
-    paste_alpha(layer, resized, ox, oy)
     return layer
 
 
@@ -96,26 +90,16 @@ def add_shadow(layer, opacity=0.20, blur=12, spread=0.82, drop=3):
     return shadow
 
 
-def transform(layer, scale=1.0, dx=0.0, dy=0.0, angle=0.0, center=None, anchor=None):
-    """Scale about `anchor` (default bottom-center), rotate about `center`, then translate."""
-    ax, ay = anchor or (ANCHOR_X, ANCHOR_Y)
-    if abs(scale - 1.0) < 1e-4 and abs(dx) < 1e-3 and abs(dy) < 1e-3 and abs(angle) < 1e-4:
+def transform(layer, scale=1.0, dx=0.0, dy=0.0):
+    """Scale about the bottom-center anchor and translate in supersampled pixels."""
+    if abs(scale - 1.0) < 1e-4 and abs(dx) < 1e-3 and abs(dy) < 1e-3:
         return layer
     k = 1.0 / scale
-    cos_a, sin_a = math.cos(angle), math.sin(angle)
-    cx, cy = center or (ax, ay)
-    m0 = k * cos_a
-    m1 = k * sin_a
-    m2 = ax * (1 - k) + k * (cx - cos_a * cx - sin_a * cy - cos_a * dx - sin_a * dy)
-    m3 = -k * sin_a
-    m4 = k * cos_a
-    m5 = ay * (1 - k) + k * (cy + sin_a * cx - cos_a * cy + sin_a * dx - cos_a * dy)
-    coeffs = (m0, m1, m2, m3, m4, m5)
+    coeffs = (k, 0, ANCHOR_X * (1 - k) - dx * k, 0, k, ANCHOR_Y * (1 - k) - dy * k)
     return layer.transform((CANVAS, CANVAS), Image.Transform.AFFINE, coeffs, resample=Image.Resampling.BICUBIC)
 
 
 def composite_frame(parts):
-    """parts: list of (layer, opacity, scale, dx, dy) in supersampled pixels."""
     frame = Image.new("RGBA", (CANVAS, CANVAS))
     for layer, opacity, scale, dx, dy in parts:
         if opacity <= 0.002:
@@ -130,7 +114,6 @@ def composite_frame(parts):
 
 
 def render_open_close(closed, opened, *, open_start=0.08, open_end=0.38, push=0.04, lift=3.5, bob=1.8):
-    """Closed case -> lid opens (crossfade) -> gentle push-in and float."""
     closed_shadow = add_shadow(closed)
     open_shadow = add_shadow(opened)
 
@@ -192,45 +175,6 @@ def render_vivo_tws5pro():
     return [build(i / (FRAMES - 1)) for i in range(FRAMES)]
 
 
-def render_reveal(image, *, width, twist=1.0):
-    layer = layer_from_trimmed(image, width, bottom=322)
-    shadow = add_shadow(layer, opacity=0.18, blur=10, spread=0.80, drop=2)
-    center = (ANCHOR_X, 480)
-
-    def build(t):
-        p = ease_out(t / 0.55)
-        scale = 0.80 + 0.20 * p + 0.025 * math.sin(math.pi * p)
-        dy = 5 * (1 - p) * SCALE
-        angle = math.radians(-twist * 2.2 * (1 - p))
-        q = clamp((t - 0.55) / 0.45)
-        scale += 0.015 * math.sin(math.pi * q)
-        dy -= 3.0 * math.sin(math.pi * q) * SCALE
-        frame = Image.new("RGBA", (CANVAS, CANVAS))
-        frame.alpha_composite(transform(shadow, scale, 0, dy, angle, center))
-        frame.alpha_composite(transform(layer, scale, 0, dy, angle, center))
-        return frame.resize((SIZE, SIZE), Image.Resampling.LANCZOS)
-
-    return [build(i / (FRAMES - 1)) for i in range(FRAMES)]
-
-
-def render_galaxy_buds3_pro():
-    closed_img = load("GalaxyBuds3Pro", "cn-galaxy-buds3-pro-r630-thumb-542197777.png")
-    open_img = load("GalaxyBuds3Pro", "cn-galaxy-buds3-pro-r630-thumb-542197781.png")
-    bbox = open_img.getbbox()
-    closed = layer_from_canvas(closed_img, bbox, 272)
-    opened = layer_from_canvas(open_img, bbox, 272)
-    return render_open_close(closed, opened)
-
-
-def render_galaxy_buds3():
-    closed_img = load("GalaxyBuds3", "cn-galaxy-buds3-r530-thumb-542196547.png")
-    open_img = load("GalaxyBuds3", "cn-galaxy-buds3-r530-thumb-542196551.png")
-    bbox = open_img.getbbox()
-    closed = layer_from_canvas(closed_img, bbox, 272)
-    opened = layer_from_canvas(open_img, bbox, 272)
-    return render_open_close(closed, opened)
-
-
 def render_honor_clip_pro():
     source = load("HonorClipPro", "honor-clip-pro-id-black.png")
     closed = layer_from_trimmed(source.crop((0, 252, source.width, source.height)), 252)
@@ -240,28 +184,153 @@ def render_honor_clip_pro():
     return render_open_close(closed, opened)
 
 
+# ---------- bud-lift renderers (FreeClip 2, OPPO Enco X4) ----------
+
+def draw_shadow(canvas, image, cx, cy, width, angle=0.0, opacity=0.16, dy=5, blur=2.0):
+    w = max(1, round(width * SCALE))
+    h = max(1, round(w * image.height / image.width))
+    tile = image.resize((w, h), Image.Resampling.LANCZOS)
+    if angle:
+        tile = tile.rotate(angle, Image.Resampling.BICUBIC, expand=True)
+    shade = Image.new("RGBA", tile.size, (25, 22, 40))
+    shade.putalpha(tile.getchannel("A").point(lambda v: int(v * opacity)))
+    layer = Image.new("RGBA", canvas.size)
+    x = round(cx * SCALE - tile.width / 2)
+    y = round(cy * SCALE - tile.height / 2 + dy * SCALE)
+    left, top = max(0, x), max(0, y)
+    right, bottom = min(canvas.width, x + shade.width), min(canvas.height, y + shade.height)
+    if right > left and bottom > top:
+        layer.alpha_composite(shade.crop((left - x, top - y, right - x, bottom - y)), (left, top))
+    if blur:
+        layer = layer.filter(ImageFilter.GaussianBlur(blur * SCALE / 2))
+    canvas.alpha_composite(layer)
+
+
+def draw_piece(canvas, image, cx, cy, width, angle=0.0):
+    w = max(1, round(width * SCALE))
+    h = max(1, round(w * image.height / image.width))
+    tile = image.resize((w, h), Image.Resampling.LANCZOS)
+    if angle:
+        tile = tile.rotate(angle, Image.Resampling.BICUBIC, expand=True)
+    x = round(cx * SCALE - tile.width / 2)
+    y = round(cy * SCALE - tile.height / 2)
+    left, top = max(0, x), max(0, y)
+    right, bottom = min(canvas.width, x + tile.width), min(canvas.height, y + tile.height)
+    if right <= left or bottom <= top:
+        return
+    canvas.alpha_composite(tile.crop((left - x, top - y, right - x, bottom - y)), (left, top))
+
+
+def blurred_shadow(image, blur=16):
+    alpha = image.getchannel("A").filter(ImageFilter.GaussianBlur(blur))
+    shadow = Image.new("RGBA", image.size, SHADOW_COLOR + (0,))
+    shadow.putalpha(alpha)
+    return shadow
+
+
+def render_bud_lift(case, left_bud, right_bud, y_rim, spec, *, case_shadow_blur=16):
+    """Open empty case pans down/out while two earbuds lift from behind the front lip."""
+    Wc, Hc = case.size
+    mask = Image.new("L", (Wc, Hc), 0)
+    points = [(x, y_rim(x)) for x in range(-40, Wc + 41, 20)] + [(Wc, Hc), (0, Hc)]
+    ImageDraw.Draw(mask).polygon(points, fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(1.0))
+    front = Image.new("RGBA", (Wc, Hc))
+    front.paste(case, (0, 0), mask)
+    case_shadow = blurred_shadow(case, case_shadow_blur)
+
+    def render():
+        frames = []
+        for i in range(FRAMES):
+            t = i / (FRAMES - 1)
+            pan = smooth((t - 0.05) / 0.85)
+            cw = spec["case_width"][0] + (spec["case_width"][1] - spec["case_width"][0]) * pan
+            cx = spec["case_x"][0] + (spec["case_x"][1] - spec["case_x"][0]) * pan
+            cy = spec["case_y"][0] + (spec["case_y"][1] - spec["case_y"][0]) * pan
+            canvas = Image.new("RGBA", (CANVAS, CANVAS))
+            draw_piece(canvas, case_shadow, cx, cy + 4, cw)
+            draw_piece(canvas, case, cx, cy, cw)
+            for side, bud, delay in ((-1, left_bud, spec["delay"][0]), (1, right_bud, spec["delay"][1])):
+                lift = smooth((t - delay) / spec["lift_duration"])
+                spread = smooth((t - delay - 0.08) / spec["spread_duration"])
+                arc = math.sin(lift * math.pi)
+                x0 = cx + side * spec["slot_dx"] * cw
+                y0 = cy + spec["slot_dy"] * cw
+                w0 = spec["bud0_width"] * cw
+                a0 = -spec["tilt0"] * side
+                x1, y1 = spec["final_pos"][0 if side < 0 else 1]
+                w1 = spec["final_width"]
+                a1 = spec["tilt1"] * side
+                x = x0 + (x1 - x0) * spread + side * spec["swing"] * arc
+                y = y0 + (y1 - y0) * lift - spec["arc"] * arc
+                w = w0 + (w1 - w0) * spread + spec["grow"] * arc
+                ang = a0 + (a1 - a0) * lift + spec["spin"] * side * arc
+                draw_shadow(canvas, bud, x, y, w, ang, opacity=0.16 - 0.06 * lift, dy=5, blur=2.2)
+                draw_piece(canvas, bud, x, y, w, ang)
+            draw_piece(canvas, front, cx, cy, cw)
+            frames.append(canvas.resize((SIZE, SIZE), Image.Resampling.LANCZOS))
+        return frames
+
+    return render()
+
+
 def render_freeclip2():
-    strip = load("FreeClip2", "huawei-freeclip-2-color-black.png")
-    panel = strip.crop((927, 43, 1889, 1385))
-    return render_reveal(panel, width=216)
+    case = load("FreeClip2", "empty-case.png")
+    bud = load("FreeClip2", "bud.png")
+    spec = {
+        "case_width": (244, 198),
+        "case_x": (180, 181),
+        "case_y": (173, 208),
+        "slot_dx": 0.256,
+        "slot_dy": 0.030,
+        "bud0_width": 0.285,
+        "tilt0": 8,
+        "final_pos": [(86, 112), (274, 104)],
+        "final_width": 108,
+        "tilt1": 16,
+        "delay": (0.10, 0.16),
+        "lift_duration": 0.60,
+        "spread_duration": 0.55,
+        "swing": 5,
+        "arc": 12,
+        "grow": 6,
+        "spin": 10,
+    }
+    return render_bud_lift(case, bud.transpose(Image.Transpose.FLIP_LEFT_RIGHT), bud,
+                           lambda x: 784 - 0.000062 * (x - 512) ** 2, spec)
 
 
-def render_xiaomi_buds4pro():
-    return render_reveal(load("XiaomiBuds4Pro", "xiaomi-buds-4-pro-open-gold.png"), width=270)
-
-
-def render_oppo_enco_x2():
-    return render_reveal(load("OPPOEncoX2", "oppo-enco-x2-open-black.png"), width=304)
+def render_oppo_enco_x4():
+    case = load("OPPOEncoX4", "empty-case.png")
+    left = load("OPPOEncoX4", "bud-left.png")
+    right = load("OPPOEncoX4", "bud-right.png")
+    spec = {
+        "case_width": (286, 234),
+        "case_x": (180, 182),
+        "case_y": (202, 234),
+        "slot_dx": 0.262,
+        "slot_dy": 0.005,
+        "bud0_width": 0.235,
+        "tilt0": 16,
+        "final_pos": [(96, 98), (264, 92)],
+        "final_width": 96,
+        "tilt1": 20,
+        "delay": (0.10, 0.16),
+        "lift_duration": 0.60,
+        "spread_duration": 0.55,
+        "swing": 4,
+        "arc": 14,
+        "grow": 6,
+        "spin": -8,
+    }
+    return render_bud_lift(case, left, right, lambda x: 383 - 0.00055 * (x - 402) ** 2, spec)
 
 
 RENDERERS = {
     "clip2": render_freeclip2,
-    "galaxy-buds3-pro": render_galaxy_buds3_pro,
-    "galaxy-buds3": render_galaxy_buds3,
     "vivo-tws-5-pro": render_vivo_tws5pro,
     "honor-clip-pro": render_honor_clip_pro,
-    "xiaomi-buds-4-pro": render_xiaomi_buds4pro,
-    "oppo-enco-x2": render_oppo_enco_x2,
+    "oppo-enco-x4": render_oppo_enco_x4,
 }
 
 

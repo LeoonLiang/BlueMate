@@ -119,7 +119,7 @@
 
       "footer.linksAria": "页脚链接",
       "footer.changelog": "更新日志",
-      "footer.disclaimer": "Apple AirPods、HUAWEI、Samsung、vivo、HONOR、Xiaomi、OPPO、Beats 等产品图与模型渲染序列的权利归原权利人，仅用于产品功能展示，不随 MIT 协议授权。应用通过 GitHub Releases 分发与更新。"
+      "footer.disclaimer": "Apple AirPods、HUAWEI、vivo、HONOR、OPPO、Beats 等产品图与模型渲染序列的权利归原权利人，仅用于产品功能展示，不随 MIT 协议授权。应用通过 GitHub Releases 分发与更新。"
     },
     en: {
       "meta.title": "BlueMate · Bluetooth Manager in the Menu Bar",
@@ -233,7 +233,7 @@
 
       "footer.linksAria": "Footer links",
       "footer.changelog": "Changelog",
-      "footer.disclaimer": "Apple AirPods, HUAWEI, Samsung, vivo, HONOR, Xiaomi, OPPO, Beats, and other product images and rendered sequences remain the property of their respective owners. They are shown only to demonstrate product features and are not covered by the MIT License. The app is distributed and updated via GitHub Releases."
+      "footer.disclaimer": "Apple AirPods, HUAWEI, vivo, HONOR, OPPO, Beats, and other product images and rendered sequences remain the property of their respective owners. They are shown only to demonstrate product features and are not covered by the MIT License. The app is distributed and updated via GitHub Releases."
     }
   };
 
